@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24T18:16:33.100Z",
+ "generatedAt": "2026-12-24T18:57:38.093Z",
  "heroHash": "dc3528290f73",
  "hero": {
   "width": 2720,
@@ -436,25 +436,25 @@
    "plotNumber": 16,
    "index": 16,
    "sourceFile": "plot_016.png",
-   "sourceHash": "6be1067a9bfe",
-   "enhancedAsset": "/generated/masks/plot-016-6be1067a9bfe-p9d05ec.webp",
+   "sourceHash": "a67e6e33f73d",
+   "enhancedAsset": "/generated/masks/plot-016-a67e6e33f73d-p9d05ec.webp",
    "crop": {
-    "left": 668,
+    "left": 919,
     "top": 650,
-    "width": 113,
+    "width": 124,
     "height": 97
    },
    "bounds": {
-    "x": 684,
+    "x": 935,
     "y": 666,
-    "width": 81,
+    "width": 92,
     "height": 65
    },
    "centroid": {
-    "x": 724,
+    "x": 981,
     "y": 698
    },
-   "alphaPixels": 5209
+   "alphaPixels": 5980
   },
   {
    "id": "plot-017",
@@ -480,6 +480,31 @@
     "y": 698
    },
    "alphaPixels": 6055
+  },
+  {
+   "id": "plot-018",
+   "plotNumber": 18,
+   "index": 18,
+   "sourceFile": "plot_018.png",
+   "sourceHash": "6be1067a9bfe",
+   "enhancedAsset": "/generated/masks/plot-018-6be1067a9bfe-p9d05ec.webp",
+   "crop": {
+    "left": 668,
+    "top": 650,
+    "width": 113,
+    "height": 97
+   },
+   "bounds": {
+    "x": 684,
+    "y": 666,
+    "width": 81,
+    "height": 65
+   },
+   "centroid": {
+    "x": 724,
+    "y": 698
+   },
+   "alphaPixels": 5209
   },
   {
    "id": "plot-021",
