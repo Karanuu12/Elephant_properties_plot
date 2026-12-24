@@ -1,4 +1,5 @@
 import { PLOTS, type Plot } from '@/config/project';
+import { facingWord } from '@/themes/stone-ink';
 
 export interface Prefs { facing?: string; minArea?: number; maxArea?: number; corner?: boolean; minRoadWidth?: number; maxBudgetInr?: number }
 export const WEIGHTS = { facing: 30, area: 25, budget: 20, corner: 10, roadWidth: 10, amenityProximity: 5 } as const;
@@ -15,7 +16,7 @@ export function rankPlots(prefs: Prefs): { id: string; tier: number; score: numb
   const activeWeight = applicable.filter(([, on]) => on).reduce((s, [k]) => s + WEIGHTS[k], 0) || 1;
   const scored = PLOTS.filter(eligible).map(p => {
     let score = 0; const reasons: string[] = []; const hits = (w: number) => { score += (w / activeWeight) * 100; };
-    if (prefs.facing) { if (p.primaryFacing === prefs.facing || p.additionalFacings.includes(prefs.facing)) { hits(WEIGHTS.facing); reasons.push(`Matches your preferred ${prefs.facing.toLowerCase()} facing`); } }
+    if (prefs.facing) { if (facingWord(p.primaryFacing) === prefs.facing || p.additionalFacings.some(f => facingWord(f) === prefs.facing)) { hits(WEIGHTS.facing); reasons.push(`Matches your preferred ${prefs.facing.toLowerCase()} facing`); } }
     if (prefs.minArea != null || prefs.maxArea != null) {
       if (p.areaSqFt != null && (prefs.minArea == null || p.areaSqFt >= prefs.minArea) && (prefs.maxArea == null || p.areaSqFt <= prefs.maxArea)) { hits(WEIGHTS.area); reasons.push('Within your preferred area range'); }
     }

@@ -4,6 +4,8 @@ import { test, expect } from '@playwright/test';
 async function waitReady(page: any) {
   await page.goto('/');
   await page.waitForFunction(() => (window as any).__plotsell3d?.idMapReady(), null, { timeout: 30000 });
+  const viewProject = page.getByRole('button', { name: /View Project/i }).first();
+  if (await viewProject.isVisible().catch(() => false)) { await viewProject.click(); await page.waitForTimeout(800); }
   await page.waitForTimeout(300);
 }
 const pointFor = (page: any, id: string) => page.evaluate((i: string) => (window as any).__plotsell3d.screenPointForPlot(i), id);
@@ -41,7 +43,7 @@ test('desktop hover highlights, click opens plot page', async ({ page, browserNa
 });
 
 test('recommended plots glow on initial load; Recommended chip strengthens it', async ({ page }) => {
-  await expect(page.locator('img[src*="plot-005"]').first()).toBeAttached();
+  await expect(page.locator('img[src*="plot-002"]').first()).toBeAttached();
   // legend/sample note are hidden only on short landscape screens (decluttered layout)
   if (page.viewportSize()!.height > 520) await expect(page.getByText('Booked').first()).toBeVisible();
   await page.screenshot({ path: `test-results/default-${page.viewportSize()!.width}.png` });
@@ -63,10 +65,10 @@ test('amenity tap highlights then opens amenity page', async ({ page }) => {
 
 test('plot page shows PDF area in sq ft and WhatsApp link', async ({ page }) => {
   await page.goto('/plot/21');
-  await expect(page.getByText('1,067 sq ft').first()).toBeVisible();
+  await expect(page.getByText('1,197 sq ft').first()).toBeVisible();
   const wa = page.getByRole('link', { name: /Enquire on WhatsApp/ });
   await expect(wa).toBeVisible();
-  expect(await wa.getAttribute('href')).toContain('wa.me/918308834589');
+  expect(await wa.getAttribute('href')).toContain('wa.me/919673600900');
   await page.screenshot({ path: `test-results/plot21-${page.viewportSize()!.width}.png` });
 });
 
@@ -147,7 +149,7 @@ test('deep link selects plot', async ({ page }) => {
 test('filters sheet opens and shows count', async ({ page }) => {
   await page.getByRole('button', { name: /Search and filter/i }).click();
   await expect(page.getByRole('dialog', { name: 'Search & filters' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Show 103 plots/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Show 117 plots/ })).toBeVisible();
 });
 
 test('no horizontal overflow', async ({ page }) => {

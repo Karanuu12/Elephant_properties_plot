@@ -8,7 +8,7 @@ import { PrimaryButton, SecondaryButton, TextButton, labelCls, Spinner } from '@
 import FullscreenButton from '@/components/ui/FullscreenButton';
 
 type Role = 'admin' | 'executive' | null;
-const inputCls = 'mt-1 min-h-12 w-full rounded border border-hairline bg-transparent px-3';
+const inputCls = 'field-line';
 const FACINGS = ['', 'East', 'West', 'North', 'South', 'North-East', 'North-West', 'South-East', 'South-West'];
 
 export default function AdminPage() {
@@ -96,14 +96,14 @@ export default function AdminPage() {
   if (checked && !role) return (
     <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center px-5 py-10">
       <FullscreenButton />
-      <p className={labelCls}>SANMITRA DEVELOPERS</p>
-      <h1 className="mt-1 font-display text-[34px] font-light">Panel login</h1>
+      <p className={labelCls}>Elephant Properties</p>
+      <h1 className="mt-3 font-display text-[40px] font-light">Panel login</h1>
       <p className="mt-1 text-sm text-muted">Admin and Executive panels use the same editor. Admin additionally can reset data.</p>
       <form onSubmit={login} className="mt-6 grid gap-4">
         <div><label className={labelCls} htmlFor="adm-user">USERNAME</label><input id="adm-user" value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" className={inputCls} placeholder="admin / executive" /></div>
         <div><label className={labelCls} htmlFor="adm-pass">PASSWORD</label><input id="adm-pass" type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" className={inputCls} /></div>
         {loginError && <p role="alert" className="text-[14px] text-[#8B3A2A]">{loginError}</p>}
-        <PrimaryButton disabled={busy || !username || !password}>{busy ? <><Spinner className="mr-2 h-4 w-4 border-white/40 border-t-white" /> Logging in…</> : <><Lock size={16} strokeWidth={1.5} className="mr-2" /> Login</>}</PrimaryButton>
+        <PrimaryButton disabled={busy || !username || !password}>{busy ? 'Logging in…' : 'Login'}</PrimaryButton>
       </form>
       <p className="mt-4 text-[12px] leading-relaxed text-muted">Demo passwords until env vars are set: <code>admin123</code> / <code>executive123</code>. Before production set <code>ADMIN_PASSWORD</code>, <code>EXECUTIVE_PASSWORD</code> and <code>ADMIN_SECRET</code> in the server environment.</p>
       <Link href="/" className="mt-6 text-[14px] underline underline-offset-4">← Back to masterplan</Link>
@@ -116,7 +116,7 @@ export default function AdminPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className={labelCls}>{role === 'admin' ? 'ADMIN PANEL' : 'EXECUTIVE PANEL'}</p>
-          <h1 className="font-display text-[32px] font-light">Plot control</h1>
+          <h1 className="mt-2 font-display text-[40px] font-light">Plot control</h1>
           <p className="text-sm text-muted">Select plots (tick boxes, or search then “Select shown”), fill fields, Save — changes apply to the live page immediately.</p>
         </div>
         <div className="flex gap-2">
@@ -124,7 +124,7 @@ export default function AdminPage() {
           <button onClick={logout} className="flex min-h-11 items-center gap-1.5 rounded border border-hairline px-3 text-[14px] font-medium"><LogOut size={15} strokeWidth={1.5} /> Logout</button>
         </div>
       </div>
-      {msg && <p role="status" className="mt-4 rounded bg-ivory-2 px-3 py-2 text-[14px]">{msg}</p>}
+      {msg && <p role="status" className="mt-4 border-y border-hairline py-3 text-[14px]">{msg}</p>}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
         <section aria-label="Plots">
@@ -150,8 +150,8 @@ export default function AdminPage() {
           </ul>
         </section>
 
-        <section aria-label="Edit selected plots" className="h-fit rounded border border-hairline bg-ivory p-4 lg:sticky lg:top-4">
-          <h2 className="font-display text-[22px]">Edit selected <span className="chip-num">({selected.size})</span></h2>
+        <section aria-label="Edit selected plots" className="h-fit border-t border-hairline bg-surface p-6 lg:sticky lg:top-4 lg:border">
+          <h2 className="font-display text-[28px] font-light">Edit selected <span className="chip-num">({selected.size})</span></h2>
           <div className="mt-3 grid gap-3">
             <div><label className={labelCls} htmlFor="e-status">STATUS</label><select id="e-status" value={fStatus} onChange={e => setFStatus(e.target.value)} className={inputCls}><option value="">— keep —</option><option value="available">Available</option><option value="reserved">Booked</option><option value="sold">Sold</option><option value="unknown">Unknown</option></select></div>
             <div><label className={labelCls} htmlFor="e-area">AREA (SQ FT)</label><input id="e-area" inputMode="numeric" value={fArea} onChange={e => setFArea(e.target.value)} placeholder="— keep —" className={inputCls} /></div>
@@ -165,7 +165,7 @@ export default function AdminPage() {
             <div><label className={labelCls} htmlFor="e-price">PRICE (₹, 0 = hide)</label><input id="e-price" inputMode="numeric" value={fPrice} onChange={e => setFPrice(e.target.value)} placeholder="— keep —" className={inputCls} /></div>
             <div><label className={labelCls} htmlFor="e-surname">BOOKED OWNER SURNAME (for neighbours)</label><input id="e-surname" value={fSurname} onChange={e => setFSurname(e.target.value)} placeholder="— keep —" className={inputCls} /></div>
           </div>
-          <PrimaryButton onClick={save} disabled={busy || !selected.size} className="mt-4">{busy ? <><Spinner className="mr-2 h-4 w-4 border-white/40 border-t-white" /> Saving…</> : <><Save size={16} strokeWidth={1.5} className="mr-2" /> Save {selected.size ? `to ${selected.size} plot${selected.size > 1 ? 's' : ''}` : ''}</>}</PrimaryButton>
+          <PrimaryButton onClick={save} disabled={busy || !selected.size} className="mt-6">{busy ? 'Saving…' : `Save${selected.size ? ` to ${selected.size} plot${selected.size > 1 ? 's' : ''}` : ''}`}</PrimaryButton>
           <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-muted"><Check size={13} className="mt-0.5 shrink-0" /> Saved changes apply to the live masterplan, panels and plot pages on this server. For permanent multi-device storage configure persistent server storage (<code>PLOT_DATA_FILE</code>) before production.</p>
         </section>
       </div>

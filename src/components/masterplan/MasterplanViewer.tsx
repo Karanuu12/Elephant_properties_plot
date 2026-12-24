@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { MANIFEST, PLOTS, PLOT_BY_ID, HIGHLIGHT, AMENITIES, AMENITY_BY_ID, formatAreaDual } from '@/config/project';
 import { useStore } from '@/store/experience';
-import { Spinner } from '@/components/ui/ui';
 
 const W: number = MANIFEST.hero.width, H: number = MANIFEST.hero.height;
 type Tf = { x: number; y: number; s: number; rot: number };
@@ -383,7 +382,7 @@ export default function MasterplanViewer({ onSelectPlot, onSelectAmenity, onPlot
         {/* Persistent "Commercial Use" labels on commercial amenity areas (visible without clicking) */}
         {AMENITIES.filter(a => a.use === 'Commercial' && a.centroid).map(a => (
           <div key={a.id} className="pointer-events-none absolute z-[6]" style={{ left: a.centroid!.x, top: a.centroid!.y, transform: `translate(-50%,-50%) rotate(${-tf.current.rot}deg) scale(${clamp(counter, 0.35, 2.6)})` }}>
-            <span className="whitespace-nowrap rounded border border-[#FF7600] bg-ivory/90 px-2 py-1 text-[15px] font-semibold tracking-wide text-[#B35A00]">Commercial Use</span>
+            <span className="whitespace-nowrap rounded-control border border-hairline bg-surface/95 px-2 py-1 text-[12px] font-medium tracking-[.12em] uppercase text-charcoal">Commercial Use</span>
           </div>
         ))}
         {/* finder/filter emphasis (soft feather glow, skips plots already in the yellow layer) */}
@@ -404,22 +403,22 @@ export default function MasterplanViewer({ onSelectPlot, onSelectAmenity, onPlot
         )}
         {/* zoom labels */}
         {zoomRatio > 3.2 && PLOTS.map(p => (
-          <div key={p.id} className="pointer-events-none absolute chip-num" style={{ left: p.centroid.x, top: p.centroid.y, transform: `translate(-50%,-50%) rotate(${-tf.current.rot}deg) scale(${Math.min(counter, 2.2)})`, fontSize: 15, fontWeight: 600, color: '#1F1E1B', textShadow: '0 1px 6px rgba(247,244,238,.9)' }}>{p.plotNumber}</div>
+          <div key={p.id} className="pointer-events-none absolute chip-num" style={{ left: p.centroid.x, top: p.centroid.y, transform: `translate(-50%,-50%) rotate(${-tf.current.rot}deg) scale(${Math.min(counter, 2.2)})`, fontSize: 15, fontWeight: 400, color: '#14181F', textShadow: '0 1px 6px rgba(246,245,242,.95)' }}>{p.plotNumber}</div>
         ))}
         {activeAmenity && activeAmenity.centroid && (
           <div className="pointer-events-none absolute z-10" style={{ left: activeAmenity.centroid.x, top: activeAmenity.centroid.y, transform: `translate(-50%,-160%) rotate(${-tf.current.rot}deg) scale(${clamp(counter, 0.4, 3)})`, transformOrigin: 'bottom center' }}>
-            <div className="whitespace-nowrap rounded border border-hairline bg-ivory px-3 py-2 text-center shadow-sm">
-              <div className="font-display text-[20px] leading-none">{activeAmenity.name}</div>
-              <div className="mt-1 text-[12px] tracking-wide text-muted">{formatAreaDual(activeAmenity.areaSqFt)}{activeAmenity.use ? ` · ${activeAmenity.use} use` : ''}</div>
+            <div className="whitespace-nowrap rounded-control border border-hairline bg-surface/95 px-4 py-2.5 text-center">
+              <div className="font-display text-[20px] font-light leading-none">{activeAmenity.name}</div>
+              <div className="mt-1 text-[12px] tracking-[.08em] uppercase text-slate">{formatAreaDual(activeAmenity.areaSqFt)}{activeAmenity.use ? ` · ${activeAmenity.use} use` : ''}</div>
             </div>
           </div>
         )}
         {/* active plot chip */}
         {activePlot && (
           <div className="pointer-events-none absolute z-10" style={{ left: activePlot.centroid.x, top: activePlot.centroid.y, transform: `translate(-50%,-160%) rotate(${-tf.current.rot}deg) scale(${clamp(counter, 0.4, 3)})`, transformOrigin: 'bottom center' }}>
-            <div className="whitespace-nowrap rounded border border-hairline bg-ivory px-3 py-2 text-center shadow-sm">
-              <div className="font-display text-[22px] leading-none chip-num">Plot {activePlot.plotNumber}</div>
-              <div className="mt-1 text-[12px] tracking-wide text-muted">{formatAreaDual(activePlot.areaSqFt)} · {STATUS_LABEL_FALLBACK(activePlot)}</div>
+            <div className="whitespace-nowrap rounded-control border border-hairline bg-surface/95 px-4 py-2.5 text-center">
+              <div className="font-display text-[24px] font-light leading-none chip-num">Plot {activePlot.plotNumber}</div>
+              <div className="mt-1 text-[12px] tracking-[.08em] uppercase text-slate">{formatAreaDual(activePlot.areaSqFt)} · {STATUS_LABEL_FALLBACK(activePlot)}</div>
             </div>
           </div>
         )}
@@ -434,10 +433,12 @@ export default function MasterplanViewer({ onSelectPlot, onSelectAmenity, onPlot
             onClick={() => selectPlot(p.id)}>Plot {p.plotNumber}</button>
         ))}
       </div>
-      <button type="button" onClick={resetView} className="absolute bottom-[calc(env(safe-area-inset-bottom)+88px)] right-4 z-20 flex h-11 items-center gap-1.5 rounded border border-hairline bg-ivory/95 px-3 text-[13px] font-medium [@media(orientation:landscape)_and_(max-height:520px)]:bottom-[calc(env(safe-area-inset-bottom)+64px)] landscape:bottom-[calc(env(safe-area-inset-bottom)+12px)]" aria-label="Reset view">
+      <button type="button" onClick={resetView} className="absolute bottom-[calc(env(safe-area-inset-bottom)+88px)] right-4 z-20 flex h-11 items-center rounded-control border border-hairline bg-surface/95 px-4 text-[12px] font-medium tracking-[.12em] uppercase text-charcoal [@media(orientation:landscape)_and_(max-height:520px)]:bottom-[calc(env(safe-area-inset-bottom)+64px)] landscape:bottom-[calc(env(safe-area-inset-bottom)+12px)]" aria-label="Reset view">
         Reset view
       </button>
-      {!ready && <div className="absolute inset-0 grid place-items-center text-sm text-muted"><span className="flex items-center gap-2"><Spinner /> Loading masterplan…</span></div>}
+      {!ready && <div className="absolute inset-0 grid place-items-center bg-background/80 animate-quiet-fade">
+        <div className="w-48"><p className="label-caps mb-3 text-center">Loading masterplan</p><div className="load-line" /></div>
+      </div>}
     </div>
   );
 }

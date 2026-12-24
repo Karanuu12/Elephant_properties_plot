@@ -1,8 +1,11 @@
 import { z } from 'zod';
+import { THEME } from '@/themes/stone-ink';
 import manifestRaw from '@/generated/manifest.json';
 import plotsRaw from '@/data/plots.json';
 import amenitiesRaw from '@/data/amenities.json';
 import builderRaw from '@/data/builder.json';
+
+export { THEME };
 
 /** Central highlight / dimming config — single source of truth, never hardcode elsewhere. */
 export const HIGHLIGHT = {

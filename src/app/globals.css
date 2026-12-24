@@ -1,36 +1,165 @@
 @import "tailwindcss";
 
+/* ============================================================
+   Active skin: "Stone and Ink" — src/themes/stone-ink.ts
+   A new client skin = swap this token block (and theme file).
+   ============================================================ */
 @theme {
-  --color-ivory: #F7F4EE;
-  --color-ivory-2: #EFE9DF;
-  --color-charcoal: #1F1E1B;
-  --color-muted: #6E6A61;
-  --color-hairline: #D8D2C6;
-  --color-champagne: #A9853F;
-  --color-champagne-soft: #C9A86A;
-  --color-avail: #4F7A57;
-  --color-reserved: #A97A2F;
-  --color-sold: #8A8781;
-  --font-display: var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
-  --shadow-sheet: 0 -12px 40px rgba(31,30,27,.18);
+  /* Semantic tokens */
+  --color-background: #EEEDE9;
+  --color-surface: #F6F5F2;
+  --color-ink: #14181F;
+  --color-slate: #5B6370;
+  --color-stone-line: #D9D6CF;
+  --color-accent: #9A6B4B;
+  --color-whatsapp: #1FA855;
+
+  /* Compatibility aliases mapped to the new skin */
+  --color-ivory: #F6F5F2;
+  --color-ivory-2: #EEEDE9;
+  --color-charcoal: #14181F;
+  --color-muted: #5B6370;
+  --color-hairline: #D9D6CF;
+  --color-champagne: #9A6B4B;
+  --color-champagne-soft: #B99780;
+  --color-avail: #3E6B4F;
+  --color-reserved: #826025;
+  --color-sold: #787572;
+
+  /* Typography */
+  --font-display: var(--font-display-face), Georgia, serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+
+  /* Shape & elevation */
+  --radius-control: 2px;
+  --radius-sheet: 12px;
+  --shadow-sheet: 0 2px 16px rgba(20,24,31,.06);
+
+  /* Motion tokens */
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 600ms;
   --animate-glow-breathe: glow-breathe 3.5s ease-in-out infinite;
+  --animate-sheet-rise: sheet-rise var(--duration-base) var(--ease-calm) both;
+  --animate-reveal-up: reveal-up var(--duration-base) var(--ease-calm) both;
+  --animate-quiet-fade: quiet-fade var(--duration-slow) var(--ease-calm) both;
 }
+
+/* --- Plot highlight mechanics (do not alter timings or brightness) --- */
 @keyframes glow-breathe { 0%,100% { opacity: var(--glow-o, .55);} 50% { opacity: calc(var(--glow-o, .55) * .72);} }
 @keyframes rec-pulse { 0%,100% { opacity: 0; } 50% { opacity: 1; } }
-@keyframes fade-slide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes plot-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes plot-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* --- New motion language: slow, soft, deliberate --- */
+@keyframes sheet-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes reveal-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes quiet-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gallery-enter { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: scale(1); } }
+@keyframes progress-run { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes welcome-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes welcome-logo { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes welcome-line { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes welcome-char { from { opacity: 0; transform: translateY(70%) rotateX(-55deg); } to { opacity: 1; transform: translateY(0) rotateX(0); } }
+@keyframes welcome-cta { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 html, body { height: 100%; overscroll-behavior: none; }
-body { background: var(--color-ivory); color: var(--color-charcoal); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body {
+  background: var(--color-background);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
 input, select, textarea { font-size: 16px; } /* prevent iOS focus zoom */
 .chip-num { font-variant-numeric: tabular-nums; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 .sr-focusable { position: absolute; left: 4px; top: 64px; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
 .sr-focusable:focus-within { width: auto; height: auto; opacity: 1; z-index: 60; }
+
+/* Crisp, architectural shape language */
+.btn-primary {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 52px; width: 100%;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: #FFFFFF;
+  font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  transition: background var(--duration-fast) var(--ease-calm), color var(--duration-fast) var(--ease-calm);
+}
+.btn-primary:hover { background: #85583B; }
+.btn-whatsapp { background: var(--color-whatsapp); }
+.btn-whatsapp:hover { background: #128C4B; }
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+
+.btn-secondary {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 52px;
+  border-bottom: 1px solid var(--color-stone-line);
+  color: var(--color-ink);
+  font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  transition: border-color var(--duration-fast) var(--ease-calm), color var(--duration-fast) var(--ease-calm);
+}
+.btn-secondary:hover { border-bottom-color: var(--color-accent); }
+
+.chip-line {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--color-stone-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+  transition: background var(--duration-fast) var(--ease-calm), color var(--duration-fast) var(--ease-calm), border-color var(--duration-fast) var(--ease-calm);
+}
+.chip-line[aria-pressed="true"], .chip-line.active {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.field-line {
+  width: 100%;
+  min-height: 48px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-stone-line);
+  border-radius: 0;
+  padding: 10px 0;
+  font-size: 16px;
+  color: var(--color-ink);
+  transition: border-color var(--duration-fast) var(--ease-calm);
+}
+.field-line::placeholder { color: var(--color-slate); opacity: .75; }
+.field-line:focus { outline: none; border-bottom-color: var(--color-accent); }
+
+.label-caps {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--color-slate);
+}
+
+.sheet-handle { width: 36px; height: 2px; background: var(--color-stone-line); border-radius: 0; }
+
+.load-line {
+  height: 1px; width: 100%; background: var(--color-stone-line); overflow: hidden;
+}
+.load-line::after {
+  content: ''; display: block; height: 100%; width: 100%;
+  background: var(--color-accent);
+  transform-origin: left;
+  animation: progress-run var(--duration-slow) var(--ease-calm) infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }

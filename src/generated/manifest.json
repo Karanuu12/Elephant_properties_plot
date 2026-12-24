@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24T16:59:31.724Z",
+ "generatedAt": "2026-12-24T18:16:33.100Z",
  "heroHash": "dc3528290f73",
  "hero": {
   "width": 2720,
@@ -61,25 +61,25 @@
    "plotNumber": 1,
    "index": 1,
    "sourceFile": "plot_001.png",
-   "sourceHash": "acd4d576fa7e",
-   "enhancedAsset": "/generated/masks/plot-001-acd4d576fa7e-p9d05ec.webp",
+   "sourceHash": "700d58e41223",
+   "enhancedAsset": "/generated/masks/plot-001-700d58e41223-p9d05ec.webp",
    "crop": {
-    "left": 696,
-    "top": 338,
-    "width": 86,
-    "height": 96
+    "left": 668,
+    "top": 337,
+    "width": 112,
+    "height": 97
    },
    "bounds": {
-    "x": 712,
-    "y": 354,
-    "width": 54,
-    "height": 64
+    "x": 684,
+    "y": 353,
+    "width": 80,
+    "height": 65
    },
    "centroid": {
-    "x": 738,
-    "y": 385
+    "x": 723,
+    "y": 384
    },
-   "alphaPixels": 3401
+   "alphaPixels": 5035
   },
   {
    "id": "plot-002",

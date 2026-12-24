@@ -21,7 +21,7 @@ export default function FullscreenButton({ className = '' }: { className?: strin
   };
   return (
     <button type="button" onClick={toggle} aria-label={isFs ? 'Exit full screen' : 'Enter full screen'} title={isFs ? 'Exit full screen' : 'Full screen'}
-      className={`fixed bottom-[calc(env(safe-area-inset-bottom)+16px)] right-4 z-40 flex h-11 w-11 items-center justify-center rounded border border-hairline bg-ivory/95 text-charcoal shadow-sm ${className}`}>
+      className={`fixed bottom-[calc(env(safe-area-inset-bottom)+16px)] right-4 z-40 flex h-11 w-11 items-center justify-center rounded-control bg-surface/95 text-charcoal ${className}`}>
       {isFs ? <Minimize size={18} strokeWidth={1.5} /> : <Maximize size={18} strokeWidth={1.5} />}
     </button>
   );
