@@ -1,0 +1,25 @@
+{
+  "name": "Elephant Properties",
+  "tagline": "",
+  "since": null,
+  "customers": "",
+  "logo": "/elephant-properties-logo.png",
+  "phoneDisplay": "",
+  "phoneHref": "tel:",
+  "whatsappNumber": "",
+  "email": "",
+  "website": "",
+  "address": "Gat No. 102/1/C & 102/1/D, Degaon, Tal. North Solapur, Dist. Solapur, Maharashtra",
+  "mapsQuery": "https://maps.app.goo.gl/N6WbGYhHSH2gvKbJ7?g_st=aw",
+  "social": [],
+  "credit": "Digital experience by The Unbuilt Studios",
+  "project": {
+    "name": "Proposed Residential Layout — Gat No. 102/1/C & 102/1/D, Degaon, North Solapur",
+    "nameShort": "Elephant Properties Layout, Degaon",
+    "location": "Gat No. 102/1/C & 102/1/D, Degaon, Tal. North Solapur, Dist. Solapur",
+    "sanctionRef": "Validation layouts DDMCS-26-51214 (Gat 102/1/C) & DDMCS-26-51211 (Gat 102/1/D), dated 08/06/2026",
+    "proposalType": "Residential Layout (Validation R0)",
+    "totalLandSqM": null,
+    "isDemoData": true
+  }
+}

@@ -1,0 +1,79 @@
+{
+ "generatedAt": "2026-12-24T14:42:27.715Z",
+ "heroHash": "dc3528290f73",
+ "pendingPlotPngs": true,
+ "hero": {
+  "width": 2720,
+  "height": 1530,
+  "aspect": 1.7778,
+  "srcset": [
+   {
+    "width": 828,
+    "url": "/generated/masterplan-dc3528290f73-828.webp"
+   },
+   {
+    "width": 1242,
+    "url": "/generated/masterplan-dc3528290f73-1242.webp"
+   },
+   {
+    "width": 1656,
+    "url": "/generated/masterplan-dc3528290f73-1656.webp"
+   },
+   {
+    "width": 2208,
+    "url": "/generated/masterplan-dc3528290f73-2208.webp"
+   },
+   {
+    "width": 2720,
+    "url": "/generated/masterplan-dc3528290f73-2720.webp"
+   }
+  ],
+  "avif": "/generated/masterplan-dc3528290f73.avif",
+  "placeholder": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAABwBACdASogABIAPuVeo02pJSMiMAwBIByJYwC7G1/ALOC2CDnEcJzPxfVvQAD9TAiD+dEzuIi752/QHipCkwWR0ap/UNhhEcdQtkRUdZZrVHaBrIQdcDBmnBeIdYFUrHjGSXiraqR54tf/sUnUh6vrqrSwA/sfR4Y6sW2amv4BPJMO9PNFCC8ocEUAAA=="
+ },
+ "idMap": {
+  "url": "/generated/idmap-dc3528290f73-s3.bin",
+  "width": 907,
+  "height": 510,
+  "scale": 3,
+  "alphaThreshold": 160,
+  "bytes": 462570,
+  "overlaps": 0,
+  "bytesPerPixel": 1
+ },
+ "highlightPreset": {
+  "brightness": 1.02,
+  "contrast": 1.02,
+  "saturation": 1.01,
+  "warmTint": [
+   242,
+   199,
+   120
+  ],
+  "tintOpacity": 0.02,
+  "sharpenSigma": 0.5,
+  "cropPadding": 16,
+  "webpQuality": 90
+ },
+ "dimBrightness": 0.65,
+ "plots": [],
+ "gallery": [
+  {
+   "imageId": "img-location-map",
+   "file": "location-map.jpg",
+   "title": "location-map",
+   "variants": {
+    "828": "/generated/gallery/location-map-a3e83d8c0188-828.webp",
+    "1400": "/generated/gallery/location-map-a3e83d8c0188-1400.webp",
+    "1920": "/generated/gallery/location-map-a3e83d8c0188-1920.webp"
+   },
+   "type": "render",
+   "verificationStatus": "unverified",
+   "associatedPlotIds": [],
+   "x": null,
+   "y": null,
+   "caption": null
+  }
+ ],
+ "excludedGallery": []
+}
