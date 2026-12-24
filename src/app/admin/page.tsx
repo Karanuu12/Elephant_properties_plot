@@ -143,7 +143,7 @@ export default function AdminPage() {
                     <span className="font-display text-[19px]">Plot {p.plotNumber}</span>
                     <span className="block truncate text-[13px] text-muted">{areaLabel(p)}{p.primaryFacing ? ` · ${p.primaryFacing}` : ''} · {STATUS_LABEL[p.status]}{(p as any).priceInr ? ` · ₹${(p as any).priceInr.toLocaleString('en-IN')}` : ''}{(p as any).ownerSurname ? ` · ${(p as any).ownerSurname}` : ''}</span>
                   </span>
-                  {p.recommended && <span className="rounded border border-[#FF7600] px-1.5 py-0.5 text-[11px] font-semibold text-[#FF7600]">REC</span>}
+                  {p.recommended && <span className="rounded border border-[#00ad43] px-1.5 py-0.5 text-[11px] font-semibold text-[#00ad43]">REC</span>}
                 </label>
               </li>
             ))}

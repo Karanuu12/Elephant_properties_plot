@@ -374,8 +374,8 @@ export default function MasterplanViewer({ onSelectPlot, onSelectAmenity, onPlot
             const strong = recOnly;
             return cutoutImg(p, {
               filter: strong
-                ? 'drop-shadow(0 0 26px rgba(255,118,0,.98)) drop-shadow(0 0 7px rgba(255,140,0,.98)) brightness(1.42) saturate(2.4) sepia(.62) hue-rotate(-38deg)'
-                : 'drop-shadow(0 0 16px rgba(255,118,0,.95)) brightness(1.32) saturate(2.2) sepia(.58) hue-rotate(-38deg)',
+                ? 'sepia(1) hue-rotate(95deg) saturate(5) brightness(0.78) drop-shadow(0 0 26px rgba(0,173,67,.98)) drop-shadow(0 0 7px rgba(0,173,67,.98))'
+                : 'sepia(1) hue-rotate(95deg) saturate(5) brightness(0.78) drop-shadow(0 0 16px rgba(0,173,67,.95))',
               opacity: 1, animation: 'rec-pulse 1.3s ease-in-out infinite',
             }, p.id + '-rec');
           })}

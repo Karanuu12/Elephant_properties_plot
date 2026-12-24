@@ -58,7 +58,7 @@ export default function Home() {
     const onUpd = () => setPlotVersion(v => v + 1);
     window.addEventListener('plots-updated', onUpd);
     const st = useStore.getState();
-    if (!st.recommendedIds.length) st.setRecommended(PLOTS.filter(p => p.recommended && p.status !== 'sold').map(p => ({ id: p.id, tier: 1, reasons: ['Developer’s priority corner plot'] })));
+    if (!st.recommendedIds.length) st.setRecommended(PLOTS.filter(p => p.recommended && p.status !== 'sold').map(p => ({ id: p.id, tier: 1, reasons: [p.featuredReason ?? 'Recommended plot'] })));
     return () => window.removeEventListener('plots-updated', onUpd);
   }, []);
   useEffect(() => { if (plot) setPeek('half'); }, [selectedId]);
@@ -183,7 +183,7 @@ export default function Home() {
           <button onClick={() => setSheet('filters')} aria-label="Search and filter plots" className="hidden min-h-11 items-center gap-1.5 rounded border border-hairline bg-ivory/95 px-3 text-[13px] font-medium [@media(orientation:landscape)_and_(max-height:520px)]:flex"><Search size={16} strokeWidth={1.5} /> Search{filterIds ? ` · ${filterIds.length}` : ''}</button>
         </div>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded bg-ivory/85 px-2 py-1 text-[11px] text-charcoal [@media(orientation:landscape)_and_(max-height:520px)]:hidden">
-          <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-[2px] border-2 border-[#FF7600]" /> Recommended</span>
+          <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-[2px] border-2 border-[#00ad43] bg-[#00ad43]" /> Recommended</span>
           <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[#7DB35A]" /> Available</span>
           <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-[2px]" style={{ background: 'repeating-linear-gradient(45deg,#CD1C1C 0 1.5px,#9A958C 1.5px 4px)' }} /> Booked</span>
         </p>
