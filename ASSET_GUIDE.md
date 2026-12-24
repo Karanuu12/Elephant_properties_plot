@@ -3,10 +3,11 @@
 Source originals (read-only, never edited): `source-assets/`
 - `Hero_section_image_horizontal.png` — canonical masterplan hero, 2720×1530
   (pipeline copy of the client's `HeroSectionImage.png`).
-- `output_plots_fullcanvas/plot_001.png` … `plot_121.png` — full-canvas transparent
-  cutouts, same dimensions. **PENDING from client** (see README.txt in that folder).
+- `output_plots_fullcanvas/plot_001.png` … `plot_117.png` — full-canvas transparent
+  cutouts, same dimensions. **118–121 still pending from client** (see README.txt in that folder).
   Site numbering: Gat 102/1/C = 1–43, Gat 102/1/D = 44–121.
-- `Images/location-map.jpg` — converted from the client's CMYK location-map original.
+- `location-map.jpg` — converted from the client's CMYK location-map original (kept out of
+  `Images/` — it is not a plot gallery image).
 
 Commands (Windows + macOS/Linux):
 - `npm run assets:inspect` — dimensions/sizes/hashes report, no writes.

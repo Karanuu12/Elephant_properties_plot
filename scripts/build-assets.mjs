@@ -4,6 +4,13 @@ import sharp from 'sharp';
 import { root, SRC, HERO, MASKS_DIR, GALLERY_DIR, OUT_PUBLIC, OUT_GEN, HIGHLIGHT_PRESET as P, ID_MAP, DIM_BRIGHTNESS, hashFile, plotIdFromFile, plotNumberFromFile, listMasks, listGallery, inspectAssets, maskGeometry } from './assets-lib.mjs';
 
 const report = await inspectAssets();
+// Interim builds while some client PNGs are still pending: ALLOW_MISSING_MASKS=1
+// downgrades only the "Missing mask" errors (assets:validate stays strict).
+if (process.env.ALLOW_MISSING_MASKS === '1') {
+  const missing = report.errors.filter(e => /^Missing mask for /.test(e));
+  if (missing.length) console.warn(`ALLOW_MISSING_MASKS=1: proceeding without ${missing.length} plot PNGs:\n${missing.join('\n')}`);
+  report.errors = report.errors.filter(e => !/^Missing mask for /.test(e));
+}
 if (report.errors.length) { console.error(report.errors.join('\n')); process.exit(1); }
 const { width: W, height: H } = report.hero;
 const heroHash = report.hero.hash;

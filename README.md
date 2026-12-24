@@ -3,7 +3,7 @@
 Elephant Properties layout at **Gat No. 102/1/C & 102/1/D, Degaon, Tal. North Solapur, Dist. Solapur** — built on the same PlotSell3D masterplan engine as the Akkalkot Gramin site (main branch).
 
 - **121 plots**: Gat 102/1/C plots 1–43 (DDMCS-26-51214) + Gat 102/1/D plots 44–121 (DDMCS-26-51211 source 1–78). Areas, dimensions and facings are extracted from the sanctioned DWGs — see Scripts.
-- **Status: plot glow PNGs pending.** The client hero image is in place; per-plot full-canvas PNGs will be dropped into `source-assets/output_plots_fullcanvas/` (plot_001.png … plot_121.png, 2720×1530), then `npm run assets:build` regenerates everything. Until then the site builds with a pending manifest (`scripts/build-pending-manifest.mjs`): hero + gallery render, plot tap/highlight is inactive. See `MISSING_INFO.md`.
+- **Status: 117 of 121 plot glow PNGs received and built.** Client cutouts `plot_001.png` … `plot_117.png` are in `source-assets/output_plots_fullcanvas/` (all 2720×1530, alpha-verified, 0 ID-map overlaps) and `npm run assets:build` has generated the glow cutouts + tap ID map. **Still missing: `plot_118.png` … `plot_121.png`** (Gat 102/1/D source plots 75–78) — those 4 plots are absent from the site until the files arrive; drop them in and re-run `npm run assets:build` (no code changes). `npm run assets:validate` fails until then (missing-mask errors only); interim builds used `ALLOW_MISSING_MASKS=1 npm run assets:build`. See `MISSING_INFO.md`.
 
 ## Run
 ```bash
