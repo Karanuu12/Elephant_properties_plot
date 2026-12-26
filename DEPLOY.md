@@ -15,6 +15,7 @@ Cloudflare serves the files free with no traffic cap. The Worker handles staff l
 1. Sign up at [dash.cloudflare.com](https://dash.cloudflare.com).
 2. **Workers & Pages → Create → Import a repository** and pick this one. The person doing this needs access to the repository on GitHub.
 3. Settings on that page:
+   - Production branch: `main`. If the launch work is still on `swapna-nagari-launch`, merge it on GitHub first, or pick that branch here
    - Project name: `swapna-nagari` (must match `name` in `wrangler.jsonc`)
    - Build command: `npm run build`
    - Deploy command: `npx wrangler deploy`

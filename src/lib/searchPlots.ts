@@ -10,7 +10,7 @@ export function exactPlotNumber(q: string): Plot | null {
 
 /** Similar-results search for non-numeric (or partial) queries: matches number, area, facing, status and keywords. */
 export function searchPlots(q: string, limit = 8): Plot[] {
-  const t = [['पूर्व', 'east'], ['पश्चिम', 'west'], ['उत्तर', 'north'], ['दक्षिण', 'south'], ['कॉर्नर', 'corner'], ['उपलब्ध', 'available'], ['बुक', 'booked']].reduce((s, [mr, en]) => (s.includes(mr) ? en : s), q.trim().toLowerCase());
+  const t = [['पूर्व', 'east'], ['पश्चिम', 'west'], ['उत्तर', 'north'], ['दक्षिण', 'south'], ['कॉर्नर', 'corner'], ['उपलब्ध', 'available'], ['बुक', 'booked'], ['कमर्शियल', 'commercial'], ['कमर्शिअल', 'commercial'], ['बंगलो', 'bungalow']].reduce((s, [mr, en]) => (s.includes(mr) ? en : s), q.trim().toLowerCase());
   if (!t) return [];
   const scored: { p: Plot; s: number }[] = [];
   for (const p of PLOTS) {
@@ -23,6 +23,8 @@ export function searchPlots(q: string, limit = 8): Plot[] {
     if (facingWord(p.primaryFacing)?.toLowerCase().includes(t)) s += 50;
     if (STATUS_LABEL[p.status].toLowerCase().includes(t)) s += 45;
     if ((t.includes('corner') || t.includes('recommend')) && p.recommended) s += 55;
+    if ((t.includes('commercial') || t.includes('shop')) && p.commercial) s += 60;
+    if (t.includes('bungalow') && !p.commercial) s += 45;
     if (t.includes('available') && p.status === 'available') s += 45;
     if ((t.includes('booked') || t.includes('reserved')) && p.status === 'reserved') s += 45;
     if (t.includes('sold') && p.status === 'sold') s += 45;

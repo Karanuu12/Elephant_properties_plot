@@ -32,7 +32,7 @@ export default function PlotDetail({ plotNumber }: { plotNumber: number }) {
         <div className="px-5 pb-6 pt-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-7">
           <h1 className="wide text-[36px]">Plot {plot.plotNumber}</h1>
           <p className="chip-num mt-1 text-[21px] font-bold"><Area plot={plot} /></p>
-          <p className="mt-1 text-[15px] text-slate"><span className={`font-semibold ${statusTone(plot.status)}`}>{statusText(plot.status, t)}</span> · {roadLine(plot, t)}</p>
+          <p className="mt-1 text-[15px] text-slate"><span className={`font-semibold ${statusTone(plot.status)}`}>{statusText(plot.status, t)}</span>{plot.commercial && ' · Commercial plot'} · {roadLine(plot, t)}</p>
           <BookedNote status={plot.status} className="mt-1 text-[16px]" />
           {IS_DEMO_DATA && <p className="mt-1 text-[13px] text-slate">{t('Sample availability. Please confirm with us.', 'Availability sample आहे. आमच्याकडून confirm करा.')}</p>}
           <div className="mt-5 grid grid-cols-3 gap-2">

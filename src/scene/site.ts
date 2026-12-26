@@ -12,6 +12,8 @@ export interface SiteData {
   opens: { gat: 'C' | 'D'; area: number; poly: Pt[] }[]; msebs: { gat: 'C' | 'D'; area: number; poly: Pt[] }[];
 }
 export const SITE = raw as unknown as SiteData;
+/** Plots 1 to 4 are commercial (told by the developer): no home is ever shown on them. */
+export const isCommercial = (n: number) => n <= 4;
 
 export const centroid = (poly: Pt[]): Pt => {
   let a = 0, x = 0, y = 0;

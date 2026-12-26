@@ -1,6 +1,6 @@
 // The layout plan drawn on the satellite ground: plots, roads, numbers, open spaces, trees and lamps.
 import * as THREE from 'three';
-import { SITE, centroid, frontage, inPoly, seeded, type Pt } from './site';
+import { SITE, centroid, frontage, inPoly, isCommercial, seeded, type Pt } from './site';
 import { IN, K, Kit, type Item } from './kit';
 
 export interface PlotLook { status: string; recommended: boolean; dim: boolean }
@@ -124,14 +124,14 @@ export class Layout {
   private buildLabels(font: string) {
     const W = 2048, H = 1024, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d')!; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const pos: number[] = [], cor: number[] = [], uv: number[] = [], home: number[] = [], kind: number[] = [], tint: number[] = [];
-    const add = (at: Pt, hw: number, hh: number, r: [number, number, number, number], k: number, front: Pt = at) => {
-      for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { pos.push(at[0], 0.17, -at[1]); cor.push(x * hw, y * hh); uv.push(x < 0 ? r[0] / W : r[2] / W, y < 0 ? 1 - r[3] / H : 1 - r[1] / H); home.push(front[0], -front[1]); kind.push(k); tint.push(1); }
+    const add = (at: Pt, hw: number, hh: number, r: [number, number, number, number], k: number, front: Pt = at, dy = 0) => {
+      for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { pos.push(at[0], 0.17, -at[1]); cor.push(x * hw, y * hh + dy); uv.push(x < 0 ? r[0] / W : r[2] / W, y < 0 ? 1 - r[3] / H : 1 - r[1] / H); home.push(front[0], -front[1]); kind.push(k); tint.push(1); }
     };
     c.font = `700 54px ${font}`;
     SITE.plots.forEach((p, i) => {
       const x = (i % 16) * 128, y = Math.floor(i / 16) * 64; c.fillText(String(p.n), x + 64, y + 35, 120);
       const f = frontage(p), depth = p.area / f.len, h = Math.min(2.1, Math.min(f.len, depth) * 0.25) * (p.area > 700 ? 2.3 : 1), at = centroid(p.poly);
-      add(at, h, h / 2, [x, y, x + 128, y + 64], -10, [f.mid[0] + f.out[0] * 1.5, f.mid[1] + f.out[1] * 1.5]);
+      add(at, h, h / 2, [x, y, x + 128, y + 64], -10, isCommercial(p.n) ? at : [f.mid[0] + f.out[0] * 1.5, f.mid[1] + f.out[1] * 1.5]); // numbers step aside for homes
     });
     c.font = `600 58px ${font}`; const widths = [...new Set(SITE.lines.map((l) => l.width))]; widths.forEach((w, i) => c.fillText(`${w} m road`, 256 + i * 512, 560));
     for (const l of SITE.lines) {
@@ -139,9 +139,11 @@ export class Layout {
       for (let k = 0; k < many; k++) { const t = (len * (k + 0.5)) / many + (many === 1 ? 7 : 5); add([l.a[0] + ux * t - uy * side, l.a[1] + uy * t + ux * side], size, size / 5.4, [i * 512, 512, i * 512 + 512, 607], Math.atan2(uy, ux)); }
     }
     SITE.opens.forEach((o, i) => {
-      c.font = `700 84px ${font}`; c.fillText('Open space', 256 + i * 560, 712); c.font = `500 54px ${font}`; c.fillText(`${Math.round(o.area).toLocaleString('en-IN')} m²`, 256 + i * 560, 790);
+      c.font = `700 84px ${font}`; c.fillText('Open space', 256 + i * 560, 712); c.font = `500 54px ${font}`; c.fillText(`${Math.round(o.area * 10.7639).toLocaleString('en-IN')} sq ft`, 256 + i * 560, 790);
       add(centroid(o.poly), 8.4, 3, [i * 560, 650, i * 560 + 512, 833], -10);
     });
+    c.font = `600 76px ${font}`; c.fillText('Commercial', 256, 910);
+    for (const p of SITE.plots) if (isCommercial(p.n)) { const at = centroid(p.poly); add(at, 6.2, 1.2, [0, 860, 512, 960], -10, at, -3.3); }
     const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 8; tex.generateMipmaps = true; this.uniforms.uAtlas.value = tex;
     const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', pos, 3], ['cor', cor, 2], ['uv', uv, 2], ['home', home, 2], ['kind', kind, 1], ['tint', tint, 1]] as const) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
     this.numberTint = g.attributes.tint as THREE.BufferAttribute;

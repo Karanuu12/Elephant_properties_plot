@@ -1,4 +1,4 @@
-import { SITE, centroid, type PlotSide, type Pt } from '@/scene/site';
+import { SITE, centroid, isCommercial, type PlotSide, type Pt } from '@/scene/site';
 import plotsRaw from '@/data/plots.json';
 import amenitiesRaw from '@/data/amenities.json';
 import builderRaw from '@/data/builder.json';
@@ -26,7 +26,7 @@ export const PROJECT = {
 
 export interface Plot {
   id: string; areaSqFt: number | null; dimensions: string | null; primaryFacing: string | null; additionalFacings: string[];
-  roadWidthFt: number | null; recommended: boolean; featuredPriority: number | null;
+  roadWidthFt: number | null; recommended: boolean; commercial: boolean; featuredPriority: number | null;
   plotNumber: number;
   status: Availability;
   cornerPlot: boolean | null;
@@ -42,10 +42,11 @@ export const PLOTS: Plot[] = SITE.plots.map((g) => {
   const id = `plot-${String(g.n).padStart(3, '0')}`, d = DATA.get(id); if (!d) throw new Error(`${id} is missing from src/data/plots.json`);
   return {
     id, areaSqFt: d.areaSqFt, dimensions: d.dimensions, primaryFacing: d.primaryFacing, additionalFacings: d.additionalFacings, roadWidthFt: d.roadWidthFt, recommended: d.recommended, featuredPriority: d.featuredPriority,
-    status: d.status as Availability, cornerPlot: d.isCornerPlot,
+    commercial: isCommercial(g.n), status: d.status as Availability, cornerPlot: d.isCornerPlot,
     areaSqM: g.area, plotNumber: g.n, gat: g.gat, planNumber: g.src, poly: g.poly, front: g.front, sides: g.sides, centroid: xy(centroid(g.poly)),
   };
 });
+export const COMMERCIAL_COUNT = PLOTS.filter((p) => p.commercial).length;
 export const PLOT_BY_ID = new Map(PLOTS.map(p => [p.plotNumber, p]));
 export const PLOT_BY_STR_ID = new Map(PLOTS.map(p => [p.id, p]));
 export const sqmFromSqFt = (sqft: number) => sqft / 10.7639;

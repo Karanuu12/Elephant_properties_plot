@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { CalendarDays, Check, ChevronRight, Columns2, Heart, Images, Info, Link2, List, Lock, MapPin, Maximize, Phone, Sparkles, X } from 'lucide-react';
-import { BUILDER, IS_DEMO_DATA, PLOTS, PROJECT, STATUS_LABEL, areaLabel, type Plot } from '@/config/project';
+import { BUILDER, IS_DEMO_DATA, COMMERCIAL_COUNT, PLOTS, PROJECT, STATUS_LABEL, areaLabel, type Plot } from '@/config/project';
 import { useStore } from '@/store/experience';
 import { Sheet, PrimaryButton, SecondaryButton, TextButton, Chip, labelCls, IconButton, WhatsAppLink, Area, BookedNote, SocialLinks, useDialog, statusText, statusTone } from '@/components/ui/ui';
 import { useFullscreen } from '@/components/ui/FullscreenButton';
@@ -41,7 +41,7 @@ export function PlotRow({ p, note }: { p: Plot; note?: string }) {
   return (
     <div className="flex items-center gap-2 border-b border-hairline py-2">
       <button className="min-h-12 min-w-0 flex-1 rounded-control py-1 text-left" onClick={() => pickPlot(p.id)}>
-        <span className="wide-sm chip-num text-[17px]">Plot {p.plotNumber}</span>
+        <span className="wide-sm chip-num text-[17px]">Plot {p.plotNumber}{p.commercial && <span className="ml-2 rounded-[6px] bg-amber-soft px-1.5 py-0.5 text-[12px] font-semibold">Commercial</span>}</span>
         <span className="chip-num block text-[14px] text-slate">{p.areaSqFt ? `${p.areaSqFt.toLocaleString('en-IN')} sq ft` : t('Area to be confirmed', 'Area confirm करणे बाकी')}{p.primaryFacing ? ` · ${facingPhrase(p.primaryFacing, t)}` : ''} · <span className={statusTone(p.status)}>{statusText(p.status, t)}</span></span>
         {note && <span className="block text-[14px] text-accent">{note}</span>}
       </button>
@@ -73,17 +73,17 @@ function PlotListSheet() {
 }
 
 function FiltersSheet() {
-  const { setFilter, setSheet } = useStore.getState(), t = useT(), [q, setQ] = useState(''), [status, setStatus] = useState<string[]>([]), [facings, setFacings] = useState<string[]>([]), [corner, setCorner] = useState(false), [rec, setRec] = useState(false), [size, setSize] = useState<number | null>(null), [road, setRoad] = useState<number | null>(null);
+  const { setFilter, setSheet } = useStore.getState(), t = useT(), [q, setQ] = useState(''), [status, setStatus] = useState<string[]>([]), [facings, setFacings] = useState<string[]>([]), [corner, setCorner] = useState(false), [rec, setRec] = useState(false), [shops, setShops] = useState(false), [size, setSize] = useState<number | null>(null), [road, setRoad] = useState<number | null>(null);
   const flip = <T,>(l: T[], v: T) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]), sizes: [string, number, number][] = [[t('Up to 1,200 sq ft', '1,200 sq ft पर्यंत'), 0, 1200], [t('1,200 to 2,000 sq ft', '1,200 ते 2,000 sq ft'), 1200, 2000], [t('Over 2,000 sq ft', '2,000 sq ft पेक्षा मोठे'), 2000, 1e9]];
   const matching = useMemo(() => PLOTS.filter((p) =>
-    (!status.length || status.includes(p.status)) && (!corner || p.cornerPlot) && (!rec || (p.recommended && p.status === 'available')) && (size == null || ((p.areaSqFt ?? 0) > sizes[size][1] && (p.areaSqFt ?? 0) <= sizes[size][2])) &&
-    (road == null || p.sides.some((x) => x.side === 'front' && x.road === road)) && (!facings.length || [p.primaryFacing, ...p.additionalFacings].some((f) => facings.includes(facingWord(f) ?? '')))), [status, corner, rec, size, road, facings]); // eslint-disable-line react-hooks/exhaustive-deps
-  const any = status.length || facings.length || corner || rec || size != null || road != null, exact = exactPlotNumber(q), found = q.trim() && !exact ? searchPlots(q, 8) : [];
-  const words = [...status.map((s) => STATUS_LABEL[s as Plot['status']]), ...facings.map((f) => facingName(f, t)!), ...(corner ? ['Corner'] : []), ...(rec ? ['Recommended'] : [])];
+    (!status.length || status.includes(p.status)) && (!corner || p.cornerPlot) && (!rec || (p.recommended && p.status === 'available')) && (!shops || p.commercial) && (size == null || ((p.areaSqFt ?? 0) > sizes[size][1] && (p.areaSqFt ?? 0) <= sizes[size][2])) &&
+    (road == null || p.sides.some((x) => x.side === 'front' && x.road === road)) && (!facings.length || [p.primaryFacing, ...p.additionalFacings].some((f) => facings.includes(facingWord(f) ?? '')))), [status, corner, rec, shops, size, road, facings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const any = status.length || facings.length || corner || rec || shops || size != null || road != null, exact = exactPlotNumber(q), found = q.trim() && !exact ? searchPlots(q, 8) : [];
+  const words = [...status.map((s) => STATUS_LABEL[s as Plot['status']]), ...facings.map((f) => facingName(f, t)!), ...(corner ? ['Corner'] : []), ...(rec ? ['Recommended'] : []), ...(shops ? ['Commercial'] : [])];
   const apply = () => { setFilter(any ? matching.map((p) => p.id) : null, any ? `${matching.length} ${matching.length === 1 ? 'plot' : 'plots'}${words.length && words.length < 3 ? `: ${words.join(', ')}` : ''}` : ''); useStore.setState({ intro: false }); close(); };
   const block = (title: string, children: React.ReactNode) => <fieldset className="mt-6"><legend className={labelCls}>{title}</legend><div className="mt-2 flex flex-wrap gap-2">{children}</div></fieldset>;
   return (
-    <Sheet title={t('Find a plot', 'Plot शोधा')} onClose={close} footer={<><PrimaryButton onClick={apply} disabled={!matching.length} className="flex-1">{matching.length ? t(`Show ${matching.length} plots`, `${matching.length} plots दाखवा`) : t('No plots match', 'Plot सापडला नाही')}</PrimaryButton><TextButton onClick={() => { setQ(''); setStatus([]); setCorner(false); setRec(false); setFacings([]); setSize(null); setRoad(null); setFilter(null); }}>{t('Reset', 'Reset करा')}</TextButton></>}>
+    <Sheet title={t('Find a plot', 'Plot शोधा')} onClose={close} footer={<><PrimaryButton onClick={apply} disabled={!matching.length} className="flex-1">{matching.length ? t(`Show ${matching.length} plots`, `${matching.length} plots दाखवा`) : t('No plots match', 'Plot सापडला नाही')}</PrimaryButton><TextButton onClick={() => { setQ(''); setStatus([]); setCorner(false); setRec(false); setShops(false); setFacings([]); setSize(null); setRoad(null); setFilter(null); }}>{t('Reset', 'Reset करा')}</TextButton></>}>
       <SearchBox id="f-num" q={q} setQ={setQ} exact={exact} />
       {q.trim() && !exact && !found.length && <p role="status" className="mt-3 text-[14px] text-slate">{t(`No plots match “${q.trim()}”.`, `“${q.trim()}” साठी plot सापडला नाही.`)}</p>}
       {found.map((p) => <PlotRow key={p.id} p={p} />)}
@@ -91,7 +91,7 @@ function FiltersSheet() {
       {block(t('Facing', 'दिशा'), FACINGS.filter((f) => PLOTS.some((p) => [p.primaryFacing, ...p.additionalFacings].some((x) => facingWord(x) === f))).map((f) => <Chip key={f} active={facings.includes(f)} onClick={() => setFacings(flip(facings, f))}>{facingName(f, t)}</Chip>))}
       {block('Size', sizes.map(([t], i) => <Chip key={t} active={size === i} onClick={() => setSize(size === i ? null : i)}>{t}</Chip>))}
       {block(t('Road in front', 'समोरचा road'), [9, 12, 18].map((r) => <Chip key={r} active={road === r} onClick={() => setRoad(road === r ? null : r)}>{r} m</Chip>))}
-      {block(t('Only show', 'फक्त हे दाखवा'), <><Chip active={corner} onClick={() => setCorner(!corner)}>Corner plots</Chip><Chip active={rec} onClick={() => setRec(!rec)}>Recommended</Chip></>)}
+      {block(t('Only show', 'फक्त हे दाखवा'), <><Chip active={corner} onClick={() => setCorner(!corner)}>Corner plots</Chip><Chip active={rec} onClick={() => setRec(!rec)}>Recommended</Chip><Chip active={shops} onClick={() => setShops(!shops)}>Commercial plots</Chip></>)}
       <button onClick={() => setSheet('finder')} className="mt-7 flex min-h-12 w-full items-center justify-between rounded-control bg-mist px-4 text-left text-[15px] font-semibold">{t('Not sure? Answer four questions', 'ठरत नाही? चार प्रश्नांची उत्तरे द्या')} <ChevronRight size={18} aria-hidden /></button>
       {IS_DEMO_DATA && <p className="mt-4 text-[13px] text-slate">{t('Sample availability. Please confirm with us.', 'Availability sample आहे. आमच्याकडून confirm करा.')}</p>}
     </Sheet>
@@ -133,7 +133,7 @@ function CompareSheet() {
   const list = byIds(useStore((s) => s.compare)), t = useT(), { toggleCompare } = useStore.getState(), front = (p: Plot) => p.sides.find((s) => s.side === 'front');
   const rows: [string, (p: Plot) => React.ReactNode][] = [
     ['Area', (p) => <span className="block [&>span]:whitespace-normal"><Area plot={p} /></span>], [t('Front', 'समोर'), (p) => `${((front(p)?.len ?? 0) * 3.28084).toFixed(1)} ft`], [t('Facing', 'दिशा'), (p) => facingName(p.primaryFacing, t) ?? '–'],
-    ['Road', (p) => `${front(p)?.road} m`], ['Corner', (p) => (p.cornerPlot ? t('Yes', 'हो') : t('No', 'नाही'))], ['Availability', (p) => <>{statusText(p.status, t)}<BookedNote status={p.status} className="text-[13px]" /></>],
+    ['Type', (p) => (p.commercial ? 'Commercial' : 'Bungalow')], ['Road', (p) => `${front(p)?.road} m`], ['Corner', (p) => (p.cornerPlot ? t('Yes', 'हो') : t('No', 'नाही'))], ['Availability', (p) => <>{statusText(p.status, t)}<BookedNote status={p.status} className="text-[13px]" /></>],
   ];
   return (
     <Sheet title={t('Compare plots', 'Plots compare करा')} onClose={close} tall={list.length > 1}>
@@ -184,7 +184,7 @@ function EnquirySheet({ plot }: { plot: Plot | null }) {
 
 function InfoSheet() {
   const t = useT(), picks = featuredPlots(), rows: [string, React.ReactNode][] = [
-    ['Developer', BUILDER.name], ['Phone', <a key="p" className="underline underline-offset-4" href={BUILDER.phoneHref}>{BUILDER.phoneDisplay}</a>], [t('Land', 'जमीन'), BUILDER.address], ['Layout', BUILDER.project.sanctionRef], ['Plots', t(`${PLOTS.length} plots, numbered as on the layout plan`, `${PLOTS.length} plots, layout plan प्रमाणे numbers`)],
+    ['Developer', BUILDER.name], ['Phone', <a key="p" className="underline underline-offset-4" href={BUILDER.phoneHref}>{BUILDER.phoneDisplay}</a>], [t('Land', 'जमीन'), BUILDER.address], ['Layout', BUILDER.project.sanctionRef], ['Plots', t(`${PLOTS.length} plots, numbered as on the layout plan. ${PLOTS.length - COMMERCIAL_COUNT} for bungalows, ${COMMERCIAL_COUNT} commercial (1 to 4).`, `${PLOTS.length} plots, layout plan प्रमाणे numbers. ${PLOTS.length - COMMERCIAL_COUNT} bungalow plots आणि ${COMMERCIAL_COUNT} commercial plots (1 ते 4).`)],
     ['Registration', PROJECT.registration ? `${PROJECT.registration.label}: ${PROJECT.registration.value}` : t('To be confirmed by the developer', 'Developer कडून confirm करणे बाकी')], [t('On the map', 'Map वर'), <a key="m" className="underline underline-offset-4" href={PROJECT.location.url} target="_blank" rel="noreferrer">{t('Open in Google Maps', 'Google Maps मध्ये उघडा')}</a>],
   ];
   return (

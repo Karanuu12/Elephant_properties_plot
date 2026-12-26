@@ -112,6 +112,12 @@ test.describe('plot card', () => {
     const link = page.getByRole('dialog').getByRole('link', { name: 'Send on WhatsApp' }); await expect(link).toBeVisible(); const text = decodeURIComponent((await link.getAttribute('href'))!); for (const x of ['Plot 84', 'Test Person', '9876543210']) expect(text).toContain(x);
   });
 
+  test('commercial plots 1 to 4 never get a home', async ({ page }) => {
+    await open(page, '/?plot=plot-003'); const c = card(page, 3); await expect(c.getByText('Commercial plot').first()).toBeVisible(); await expect(c.getByRole('button', { name: /sample home/ })).toHaveCount(0);
+    const built = await page.evaluate(async () => { const e = (window as any).__site3d; await e.setSolo(true); await e.setHomes(true); return [1, 2, 3, 4, 5].map((n) => !!e.homes.bodies[n - 1] && e.hasHome(n - 1)); }); expect(built).toEqual([false, false, false, false, true]);
+    await c.getByRole('button', { name: 'Close plot' }).click(); await button(page, 'Find').click(); await button(page, 'Commercial plots').click(); await expect(button(page, 'Show 4 plots')).toBeVisible();
+  });
+
   test('save and compare', async ({ page }) => {
     await open(page, '/?plot=24'); await card(page, 24).getByRole('button', { name: 'Save' }).click(); await expect(card(page, 24).getByRole('button', { name: 'Saved' })).toBeVisible();
     await card(page, 24).getByRole('button', { name: 'Compare' }).click();

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { BUILDER, PLOTS } from '@/config/project';
+import { BUILDER, COMMERCIAL_COUNT, PLOTS } from '@/config/project';
 import { AMBASSADOR, LOGO } from '@/lib/brand';
 import { useStore } from '@/store/experience';
 import { LanguageSwitch, useT } from '@/lib/i18n';
@@ -32,7 +32,7 @@ export default function Welcome() {
             <img {...LOGO.white} alt={t('Swapna Nagari', 'स्वप्न नगरी')} className="mx-auto h-[min(18dvh,152px)] w-auto sm:mx-0 sm:h-[min(30vh,300px)] short:h-[27vh]" /></h1>
           <p className="wide-sm mt-[1.8dvh] animate-reveal-up text-balance text-[clamp(19px,5.6vw,23px)] leading-[1.35] sm:mt-[4vh] sm:text-[clamp(24px,2.7vw,40px)] short:mt-3 short:text-[19px]" style={{ animationDelay: '90ms' }}>
             {t('The right plot for a home of your own.', 'हक्काच्या घरासाठी हक्काचा Plot मिळणार')} <span className="block text-gold-light">{t('Your dream comes true now!', 'आता स्वप्न पूर्ण होणार!')}</span></p>
-          <p className="mt-[1dvh] animate-reveal-up text-balance text-[15px] max-sm:[@media(max-height:780px)]:hidden text-white/90 sm:mt-[2vh] sm:text-[19px] short:mt-1.5 short:text-[14px]" style={{ animationDelay: '160ms' }}>{t(`${PLOTS.length} premium N.A. bungalow plots, Dongaon Road, Solapur`, `${PLOTS.length} premium N.A. Bungalow Plots, डोणगाव रोड, सोलापूर`)}</p>
+          <p className="mt-[1dvh] animate-reveal-up text-balance text-[15px] max-sm:[@media(max-height:780px)]:hidden text-white/90 sm:mt-[2vh] sm:text-[19px] short:mt-1.5 short:text-[14px]" style={{ animationDelay: '160ms' }}>{t(`${PLOTS.length - COMMERCIAL_COUNT} N.A. bungalow plots and ${COMMERCIAL_COUNT} commercial plots, Dongaon Road, Solapur`, `${PLOTS.length - COMMERCIAL_COUNT} N.A. Bungalow Plots आणि ${COMMERCIAL_COUNT} Commercial Plots, डोणगाव रोड, सोलापूर`)}</p>
         </div>
         <div className="mt-auto flex animate-reveal-up items-center gap-3 sm:mt-0 sm:max-w-[460px] short:mt-0" style={{ animationDelay: '260ms' }}>
           <button onClick={() => setEntered(true)} className="btn-primary !min-h-14 flex-1 whitespace-nowrap px-3 !text-[18px] short:!min-h-12">{t('View project', 'Project पाहा')} <ArrowRight size={20} aria-hidden /></button>

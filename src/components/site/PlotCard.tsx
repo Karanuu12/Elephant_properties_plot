@@ -21,6 +21,7 @@ export function PlotFacts({ plot }: { plot: Plot }) {
   const row = (k: React.ReactNode, v: React.ReactNode, key: string) => <div key={key} className="flex items-baseline justify-between gap-4 border-b border-hairline py-2.5"><dt className="text-slate">{k}</dt><dd className="chip-num text-right font-medium">{v}</dd></div>;
   return (
     <dl className="border-t border-hairline text-[15px]">
+      {row(t('Plot type', 'Plot type'), plot.commercial ? 'Commercial plot' : 'Bungalow plot', 'type')}
       {row('Area', <Area plot={plot} />, 'area')}
       {row(t('Size', 'Size'), dimensionsText(plot) ?? tbc, 'size')}
       {row(t('Facing', 'दिशा'), facingName(plot.primaryFacing, t) ?? tbc, 'facing')}
@@ -56,13 +57,13 @@ export default function PlotCard({ plot }: { plot: Plot }) {
           <IconButton label={t('Close plot', 'Plot बंद करा')} onClick={() => s.select(null)}><X size={18} /></IconButton>
         </div>
         <p className="chip-num mt-1 text-[20px] font-bold"><Area plot={plot} /></p>
-        <p className="mt-0.5 text-[15px]"><span className={`font-semibold ${statusTone(plot.status)}`}>{statusText(plot.status, t)}</span>{IS_DEMO_DATA && <span className="text-[13px] text-slate"> ({t('sample', 'sample माहिती')})</span>}</p>
+        <p className="mt-0.5 text-[15px]"><span className={`font-semibold ${statusTone(plot.status)}`}>{statusText(plot.status, t)}</span>{plot.commercial && <span className="font-semibold"> · Commercial plot</span>}{IS_DEMO_DATA && <span className="text-[13px] text-slate"> ({t('sample', 'sample माहिती')})</span>}</p>
         <BookedNote status={plot.status} className="text-[15px]" />
       </div>
       <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-5">
         <div className="flex gap-2">
           <Segmented<View> label={t('View', 'View')} value={s.view} options={views} onChange={s.setView} className="flex-1" />
-          <button aria-pressed={s.soloHome || s.homes} disabled={s.homes} onClick={() => s.setSoloHome(!s.soloHome)} aria-label={t('Show a sample home on this plot', 'या plot वर नमुना घर दाखवा')} className={`flex min-h-12 items-center gap-1.5 rounded-control px-3 text-[14px] font-semibold transition-colors duration-fast ${s.soloHome || s.homes ? 'bg-amber' : 'bg-mist hover:bg-stone-line'}`}><House size={17} aria-hidden /> {t('Home', 'घर')}</button>
+          {!plot.commercial && <button aria-pressed={s.soloHome || s.homes} disabled={s.homes} onClick={() => s.setSoloHome(!s.soloHome)} aria-label={t('Show a sample home on this plot', 'या plot वर नमुना घर दाखवा')} className={`flex min-h-12 items-center gap-1.5 rounded-control px-3 text-[14px] font-semibold transition-colors duration-fast ${s.soloHome || s.homes ? 'bg-amber' : 'bg-mist hover:bg-stone-line'}`}><House size={17} aria-hidden /> {t('Home', 'घर')}</button>}
         </div>
         {(plot.recommended || reasons.length > 0) && plot.status === 'available' && <p className="mt-3 text-[14px] font-medium text-accent">{reasons.length ? reasons.join('. ') : t('Recommended by the developer', 'Developer कडून recommended')}</p>}
         <div className="mt-3"><PlotFacts plot={plot} /></div>

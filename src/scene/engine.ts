@@ -1,6 +1,6 @@
 // The 3D view: satellite ground, layout, homes, light and camera. React talks to it only through this class.
 import * as THREE from 'three';
-import { SITE, centroid, frontage, fromLatLng, inPoly, type Pt } from './site';
+import { SITE, centroid, frontage, fromLatLng, inPoly, isCommercial, type Pt } from './site';
 import { openTileSource, type TileSource } from './tiles';
 import { Ground } from './ground';
 import { Kit } from './kit';
@@ -201,7 +201,7 @@ export class SiteEngine {
   }
 
   // ---- picking ---------------------------------------------------------------------------------------------------------
-  private hasHome(i: number) { return (this.homesOn && !this.looks[i]?.dim) || this.solo === i; }
+  private hasHome(i: number) { return !isCommercial(SITE.plots[i].n) && ((this.homesOn && !this.looks[i]?.dim) || this.solo === i); }
   private hit(x: number, y: number): Pick {
     if (!this.isReady || this.mode !== 'plots') return null; const r = this.rayAt(x, y); let best = Infinity, n = 0;
     this.homes!.bodies.forEach((b, i) => { // a home counts as its plot

@@ -23,6 +23,7 @@ Needed from Elephant Properties. Nothing here has been invented on the site.
 10. **Tagline, year established, customers.** Blank in `src/data/builder.json`.
 
 ## Supplied and used
+- Plots 1 to 4 are commercial: marked on the map, never shown with a home (`isCommercial` in `src/scene/site.ts`).
 - DWG files for both layouts: plots, roads, open spaces and transformer areas.
 - Layout plan PDF, used to check the numbering.
 - Four corner coordinates and the Google Maps link.
