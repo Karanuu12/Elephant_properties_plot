@@ -1,0 +1,70 @@
+[
+ {
+  "kind": "travel",
+  "en": "Railway station",
+  "mr": "रेल्वे स्टेशन",
+  "enNote": "2.5 km",
+  "mrNote": "2.5 कि.मी.",
+  "pin": "Solapur railway station"
+ },
+ {
+  "kind": "place",
+  "en": "Opposite Akshat Palms",
+  "mr": "अक्षत पाल्मसच्या समोर"
+ },
+ {
+  "kind": "road",
+  "en": "54 m city bypass",
+  "mr": "शहरातील 54 मीटर Bypass",
+  "enNote": "only 500 m",
+  "mrNote": "फक्त 500 मी."
+ },
+ {
+  "kind": "school",
+  "en": "St. Thomas English Medium School",
+  "mr": "St. Thomas English Medium School",
+  "enNote": "1.5 km",
+  "mrNote": "1.5 कि.मी."
+ },
+ {
+  "kind": "school",
+  "en": "Narayana School",
+  "mr": "Narayana School",
+  "enNote": "1.5 km",
+  "mrNote": "1.5 कि.मी."
+ },
+ {
+  "kind": "school",
+  "en": "Podar International School, Solapur",
+  "mr": "Podar International School, Solapur",
+  "enNote": "2 km",
+  "mrNote": "2 कि.मी."
+ },
+ {
+  "kind": "road",
+  "en": "Dongaon Road",
+  "mr": "डोणगाव रोड",
+  "enNote": "only 300 m",
+  "mrNote": "फक्त 300 मी."
+ },
+ {
+  "kind": "place",
+  "en": "RTO Office, Jule Solapur",
+  "mr": "RTO Office, जुळे सोलापूर",
+  "enNote": "2.5 km",
+  "mrNote": "2.5 कि.मी.",
+  "pin": "RTO Office"
+ },
+ {
+  "kind": "place",
+  "en": "MHADA Colony, Dongaon Road",
+  "mr": "म्हाडा कॉलनी, डोणगाव रोड",
+  "enNote": "1 km",
+  "mrNote": "1 कि.मी."
+ },
+ {
+  "kind": "road",
+  "en": "Well connected to the Solapur–Mangalwedha Highway, Degaon and Dongaon Road",
+  "mr": "सोलापूर–मंगळवेढा Highway, देगाव व डोणगाव रोड यांची उत्तम connectivity"
+ }
+]

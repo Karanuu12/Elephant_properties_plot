@@ -6,9 +6,7 @@
   "areaSqM": 1337.38,
   "areaSqFt": 14397,
   "description": "Open space (27.09 x 49.74 m) in the Gat 102/1/C layout at Degaon, North Solapur, as shown in validation layout DDMCS-26-51214.",
-  "polygon": null,
-  "images": [],
-  "verificationStatus": "dwg; polygon to be traced on hero when plot PNGs arrive"
+  "verificationStatus": "dwg"
  },
  {
   "id": "open-space-d",
@@ -17,9 +15,7 @@
   "areaSqM": 1458.47,
   "areaSqFt": 15697,
   "description": "Open space (47.51 x 34.01 m) in the Gat 102/1/D layout at Degaon, North Solapur, as shown in validation layout DDMCS-26-51211.",
-  "polygon": null,
-  "images": [],
-  "verificationStatus": "dwg; polygon to be traced on hero when plot PNGs arrive"
+  "verificationStatus": "dwg"
  },
  {
   "id": "mseb-c",
@@ -28,9 +24,7 @@
   "areaSqM": 25,
   "areaSqFt": 269,
   "description": "MSEB transformer space (5.00 x 5.00 m) in the Gat 102/1/C layout, as shown in validation layout DDMCS-26-51214.",
-  "polygon": null,
-  "images": [],
-  "verificationStatus": "dwg; polygon to be traced on hero when plot PNGs arrive"
+  "verificationStatus": "dwg"
  },
  {
   "id": "mseb-d",
@@ -39,8 +33,6 @@
   "areaSqM": 25,
   "areaSqFt": 269,
   "description": "MSEB transformer space (5.00 x 5.00 m) in the Gat 102/1/D layout, as shown in validation layout DDMCS-26-51211.",
-  "polygon": null,
-  "images": [],
-  "verificationStatus": "dwg; polygon to be traced on hero when plot PNGs arrive"
+  "verificationStatus": "dwg"
  }
 ]

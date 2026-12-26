@@ -1,27 +1,7 @@
-import { z } from 'zod';
-import { THEME } from '@/themes/stone-ink';
-import manifestRaw from '@/generated/manifest.json';
+import { SITE, centroid, type PlotSide, type Pt } from '@/scene/site';
 import plotsRaw from '@/data/plots.json';
 import amenitiesRaw from '@/data/amenities.json';
 import builderRaw from '@/data/builder.json';
-
-export { THEME };
-
-/** Central highlight / dimming config — single source of truth, never hardcode elsewhere. */
-export const HIGHLIGHT = {
-  dimBrightness: (manifestRaw as any).dimBrightness as number, // 0.65: rest darkens 35% while active plot stays lit
-  filterDimBrightness: 0.9,
-  transitionMs: 240, dimTransitionMs: 300,
-  longPressMs: 300, tapMoveThresholdPx: 8,
-} as const;
-
-export const FEATURES = {
-  interactiveMasterplan: true, plotHighlighting: true, plotFilters: true, plotSearch: true,
-  featuredPlots: true, guidedFinder: true, plotShortlist: true, plotComparison: true,
-  imageGallery: true, plotSharing: true, whatsappEnquiry: true, siteVisitEnquiry: true,
-  publicPricing: false, explore3D: false, cinematicTour: false, geographicMap: false,
-  adminDashboard: false, analytics: false, crmIntegration: false, multilingual: false,
-} as const;
 
 export type Availability = 'available' | 'reserved' | 'sold' | 'not_released' | 'unknown';
 export const STATUS_LABEL: Record<Availability, string> = {
@@ -29,7 +9,7 @@ export const STATUS_LABEL: Record<Availability, string> = {
 };
 
 export const BUILDER = builderRaw as any;
-export const IS_DEMO_DATA: boolean = (plotsRaw as any).isDemoData ?? BUILDER.project?.isDemoData ?? false;
+export const IS_DEMO_DATA: boolean = plotsRaw.isDemoData;
 export const PROJECT = {
   projectId: 'elephant-properties-degaon',
   builderName: BUILDER.name,
@@ -37,87 +17,62 @@ export const PROJECT = {
   projectNameFull: BUILDER.project.name,
   whatsappNumber: BUILDER.whatsappNumber,
   phoneDisplay: BUILDER.phoneDisplay,
-  enquiryEndpoint: '/api/enquiry',
-  northVerified: false,
+  northVerified: true, // the client's corner coordinates fix the plan's direction (src/generated/site.json)
   registration: null as null | { label: string; value: string; url?: string },
   sanctionRef: BUILDER.project.sanctionRef,
   amenities: [] as { name: string; status: 'existing' | 'under_development' | 'proposed'; detail?: string }[],
   location: { label: BUILDER.project.location, url: BUILDER.mapsQuery },
 };
 
-const PlotInventory = z.object({
-  id: z.string(),
-  areaSqFt: z.number().positive().nullable().default(null),
-  dimensions: z.string().nullable().default(null),
-  facing: z.string().nullable().default(null),
-  primaryFacing: z.string().nullable().default(null).optional(),
-  additionalFacings: z.array(z.string()).default([]),
-  frontageSqFt: z.number().nullable().default(null),
-  roadWidthFt: z.number().nullable().default(null),
-  isCornerPlot: z.boolean().nullable().default(null),
-  parkFacing: z.boolean().nullable().default(null),
-  phaseId: z.string().nullable().default(null),
-  availabilityDemo: z.boolean().default(false),
-  status: z.enum(['available', 'reserved', 'sold', 'not_released', 'unknown']).optional(),
-  availability: z.enum(['available', 'reserved', 'sold', 'not_released', 'unknown']).optional(),
-  priceInr: z.number().nullable().default(null),
-  recommended: z.boolean().default(false),
-  featured: z.boolean().default(false),
-  featuredPriority: z.number().nullable().default(null),
-  featuredReason: z.string().nullable().default(null),
-  verificationStatus: z.string().default('unverified'),
-});
-export type PlotInventory = z.infer<typeof PlotInventory>;
-
-export interface Plot extends Omit<PlotInventory, 'status' | 'availability'> {
+export interface Plot {
+  id: string; areaSqFt: number | null; dimensions: string | null; primaryFacing: string | null; additionalFacings: string[];
+  roadWidthFt: number | null; recommended: boolean; featuredPriority: number | null;
   plotNumber: number;
-  areaSqMSource?: number | null;
-  roadWidthMSource?: number | null;
   status: Availability;
   cornerPlot: boolean | null;
-  enhancedAsset: string;
-  crop: { left: number; top: number; width: number; height: number };
-  bounds: { x: number; y: number; width: number; height: number };
-  centroid: { x: number; y: number };
+  ownerSurname?: string | null;
+  /** Surveyed area. If staff change the area in square feet, that one is used instead. */
+  areaSqM: number;
+  /** From the survey drawing. Metres: x = east, y = north. */
+  gat: 'C' | 'D'; planNumber: number; poly: Pt[]; front: number; sides: PlotSide[]; centroid: { x: number; y: number };
 }
-const overrides = new Map<string, any>((((plotsRaw as any).plots ?? [])).map((p: any) => [p.id, p]));
-export const PLOTS: Plot[] = (manifestRaw as any).plots.map((g: any) => {
-  const inv: any = PlotInventory.parse({ id: g.id, ...(overrides.get(g.id) ?? {}) });
-  const status: Availability = inv.status ?? inv.availability ?? 'unknown';
+const DATA = new Map(plotsRaw.plots.map((p) => [p.id, p]));
+const xy = ([x, y]: Pt) => ({ x, y });
+export const PLOTS: Plot[] = SITE.plots.map((g) => {
+  const id = `plot-${String(g.n).padStart(3, '0')}`, d = DATA.get(id); if (!d) throw new Error(`${id} is missing from src/data/plots.json`);
   return {
-    ...inv, status, primaryFacing: inv.primaryFacing ?? inv.facing ?? null,
-    cornerPlot: inv.isCornerPlot ?? null,
-    plotNumber: g.plotNumber, enhancedAsset: g.enhancedAsset, crop: g.crop, bounds: g.bounds, centroid: g.centroid,
+    id, areaSqFt: d.areaSqFt, dimensions: d.dimensions, primaryFacing: d.primaryFacing, additionalFacings: d.additionalFacings, roadWidthFt: d.roadWidthFt, recommended: d.recommended, featuredPriority: d.featuredPriority,
+    status: d.status as Availability, cornerPlot: d.isCornerPlot,
+    areaSqM: g.area, plotNumber: g.n, gat: g.gat, planNumber: g.src, poly: g.poly, front: g.front, sides: g.sides, centroid: xy(centroid(g.poly)),
   };
 });
 export const PLOT_BY_ID = new Map(PLOTS.map(p => [p.plotNumber, p]));
 export const PLOT_BY_STR_ID = new Map(PLOTS.map(p => [p.id, p]));
-export const MANIFEST = manifestRaw as any;
 export const sqmFromSqFt = (sqft: number) => sqft / 10.7639;
 export const formatAreaDual = (sqft: number | null | undefined): string => {
   if (!sqft) return 'Area to be confirmed';
   const m = sqmFromSqFt(sqft);
-  const mStr = (m >= 100 ? m.toFixed(0) : m.toFixed(1)).replace(/\.0$/, '');
-  return `${sqft.toLocaleString('en-IN')} sq ft · ${mStr} sq m`;
+  const mStr = m.toLocaleString('en-IN', { maximumFractionDigits: m >= 100 ? 0 : 1 });
+  return `${sqft.toLocaleString('en-IN')} sq ft (${mStr} sq m)`;
 };
 export const areaLabel = (p: Plot) => formatAreaDual(p.areaSqFt);
-export const hasPublicPricing = FEATURES.publicPricing && PLOTS.some(p => p.priceInr != null);
-export const RECOMMENDED_PLOT_NUMBERS: number[] = (plotsRaw as any).recommendedPlotNumbers ?? PLOTS.filter(p => p.recommended).map(p => p.plotNumber);
+export const squareMetres = (p: Plot) => (!p.areaSqFt || Math.abs(p.areaSqM * 10.7639 - p.areaSqFt) < 2 ? p.areaSqM : sqmFromSqFt(p.areaSqFt)).toFixed(2);
 
-export interface Amenity {
-  id: string; name: string; use?: string; areaSqFt: number | null; areaSqM: number | null;
-  description: string; polygon: [number, number][] | null; images: string[];
-  crop?: { left: number; top: number; width: number; height: number }; cutout?: string; centroid?: { x: number; y: number };
-  bounds?: { x: number; y: number; width: number; height: number };
-}
-export const AMENITIES: Amenity[] = (amenitiesRaw as any[]).map((a: any) => ({
-  ...a,
-  bounds: a.polygon ? {
-    x: Math.min(...a.polygon.map((p: any) => p[0])), y: Math.min(...a.polygon.map((p: any) => p[1])),
-    width: Math.max(...a.polygon.map((p: any) => p[0])) - Math.min(...a.polygon.map((p: any) => p[0])),
-    height: Math.max(...a.polygon.map((p: any) => p[1])) - Math.min(...a.polygon.map((p: any) => p[1])),
-  } : undefined,
-}));
+export interface Amenity { id: string; name: string; use?: string; areaSqFt: number | null; areaSqM: number | null; description: string; poly: Pt[]; centroid: { x: number; y: number } }
+export const AMENITIES: Amenity[] = (amenitiesRaw as any[]).map((a) => {
+  const gat = a.id.endsWith('-c') ? 'C' : 'D', shape = (a.id.startsWith('open') ? SITE.opens : SITE.msebs).find((s) => s.gat === gat)!;
+  return { ...a, poly: shape.poly, centroid: xy(centroid(shape.poly)) };
+});
+export const amenityId = (kind: 'open' | 'mseb', gat: 'C' | 'D') => `${kind === 'open' ? 'open-space' : 'mseb'}-${gat.toLowerCase()}`;
 export const AMENITY_BY_ID = new Map(AMENITIES.map(a => [a.id, a]));
 
-// Only three plot types exist in the UI now: Recommended (orange pulse layer), Available (normal), Booked (grey + red stripes).
+
+/** Distance between two plots or amenities, in metres. */
+export const apart = (a: { centroid: { x: number; y: number } }, b: { centroid: { x: number; y: number } }) => Math.hypot(a.centroid.x - b.centroid.x, a.centroid.y - b.centroid.y);
+/** Feet first, as buyers here think in feet: "29.5 ft (9.00 m)". */
+export const feetAndMetres = (m: number) => `${(m * 3.28084).toFixed(1)} ft (${m.toFixed(2)} m)`;
+/** "29.5 × 44.3 ft (9 × 13.5 m)". Sizes typed in by staff are shown as written. */
+export const dimensionsText = (p: Plot): string | null => {
+  const m = p.dimensions?.match(/^([\d.]+)\s*[x×]\s*([\d.]+)\s*m$/i); if (!m) return p.dimensions?.replace(' x ', ' × ') ?? null;
+  return `${[m[1], m[2]].map((v) => (Number(v) * 3.28084).toFixed(1)).join(' × ')} ft (${m[1]} × ${m[2]} m)`;
+};

@@ -124,7 +124,7 @@ def load_layout(path, phase, offset):
                 road_hit = next((w for rp, w in road_polys if rp.contains(pt)), None)
                 if road_hit:
                     nx, ny = sgn * ux, sgn * uy
-                    d = ('E' if nx > 0 else 'W') if abs(nx) > abs(ny) else ('N' if ny > 0 else 'S')
+                    d = ('S' if nx > 0 else 'N') if abs(nx) > abs(ny) else ('E' if ny > 0 else 'W')  # plan is drawn with north to the left
                     key = d
                     if key not in sides or L > sides[key][1]:
                         sides[key] = (road_hit, L)
@@ -161,7 +161,7 @@ def main():
             roadWidthMSource=p['roadM'], isCornerPlot=p['corner'], parkFacing=p['park'],
             phaseId='gat-102-1-c' if p['phase'].endswith('/C') else 'gat-102-1-d',
             phase= p['phase'], sourcePlotNumber=p['src'], plotType=p['type'],
-            priceInr=None, recommended=False, featured=False, featuredPriority=None, featuredReason=None,
+            recommended=False, featured=False, featuredPriority=None, featuredReason=None,
             status='unknown', availabilityDemo=False, ownerSurname=None, nearbyAmenities=[], images=[],
             verificationStatus='dwg-block-name; facing/corner derived from road adjacency'))
     doc = dict(_generatedFrom='DDMCS-26-51214 (Gat 102/1/C, plots 1-43) + DDMCS-26-51211 (Gat 102/1/D, source 1-78 renumbered 44-121); regenerate with scripts/extract-elephant-dwg.py',

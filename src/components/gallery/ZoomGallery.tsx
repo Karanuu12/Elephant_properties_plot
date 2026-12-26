@@ -22,7 +22,7 @@ export default function ZoomGallery({ images, labelPrefix }: { images: GalleryIm
   }, [idx, images]);
   const go = (i: number) => { setIdx(Math.max(0, Math.min(images.length - 1, i))); setZoom(false); setPan({ x: 0, y: 0 }); };
   const onScroll = () => { const el = scrollRef.current; if (!el || zoom) return; const i = Math.round(el.scrollLeft / el.clientWidth); if (i !== idx) { setIdx(i); setZoom(false); setPan({ x: 0, y: 0 }); } };
-  if (!images.length || !g) return <div className="grid h-full place-items-center bg-ivory-2 text-[12px] tracking-[.14em] uppercase text-slate">Images to be added</div>;
+  if (!images.length || !g) return <div className="grid h-full place-items-center bg-ivory-2 text-[14px] text-slate">Images to be added</div>;
   return (
     <div className="relative h-full w-full overflow-hidden bg-background">
       <div ref={scrollRef} onScroll={onScroll} className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto" aria-label="Images">
@@ -56,11 +56,11 @@ export default function ZoomGallery({ images, labelPrefix }: { images: GalleryIm
           <p className="truncate text-[13px] text-charcoal">
             {labelPrefix ? `${labelPrefix(g, idx)} · ` : ''}{g.caption || g.title} <span className="text-slate">· {g.type === 'photo' ? 'Site photograph' : 'Rendered visualisation'}</span>
           </p>
-          {images.length > 1 && <span className="shrink-0 text-[11px] tracking-[.14em] uppercase text-slate chip-num" aria-live="polite">{idx + 1} / {images.length}</span>}
+          {images.length > 1 && <span className="shrink-0 text-[13px] text-slate chip-num" aria-live="polite">{idx + 1} / {images.length}</span>}
         </div>
         {images.length > 1 && <div className="mt-2.5 h-[2px] w-full bg-stone-line"><div className="h-full bg-accent" style={{ width: `${((idx + 1) / images.length) * 100}%`, transition: 'width var(--duration-base) var(--ease-calm)' }} /></div>}
       </div>
-      {zoom && <p className="pointer-events-none absolute right-4 top-4 text-[11px] tracking-[.14em] uppercase text-white">Tap to reset</p>}
+      {zoom && <p className="pointer-events-none absolute right-4 top-4 text-[13px] text-white">Tap to reset</p>}
     </div>
   );
 }

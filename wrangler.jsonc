@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers: static files from out/, and worker/index.ts for /api/*. See DEPLOY.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "swapna-nagari",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./out", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  // Staff changes. Without an id, the first deploy creates the database and later deploys keep using it.
+  "d1_databases": [{ "binding": "DB", "database_name": "swapna-nagari" }],
+  "observability": { "enabled": true }
+}

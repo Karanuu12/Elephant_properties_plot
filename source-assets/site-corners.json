@@ -1,0 +1,9 @@
+{
+  "note": "Site corners supplied by the client from Google Maps (lat, lng), in the client's order. planCorner names the matching corner of the layout plan as printed.",
+  "corners": [
+    { "id": 1, "lat": 17.653101, "lng": 75.870725, "planCorner": "top-left" },
+    { "id": 2, "lat": 17.651979, "lng": 75.870719, "planCorner": "top-right" },
+    { "id": 3, "lat": 17.652362, "lng": 75.868132, "planCorner": "bottom-right" },
+    { "id": 4, "lat": 17.653169, "lng": 75.868261, "planCorner": "bottom-left" }
+  ]
+}

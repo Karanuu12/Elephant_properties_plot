@@ -1,124 +1,56 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ChevronUp, ChevronDown, Heart, Share2, Phone } from 'lucide-react';
-import { AMENITIES, BUILDER, IS_DEMO_DATA, MANIFEST, PLOTS, STATUS_LABEL, areaLabel, formatAreaDual, type Plot } from '@/config/project';
-import { imagesForPlot, whatsappLink } from '@/lib/share';
-import { useStore } from '@/store/experience';
-import { sharePlot } from '@/components/plots/Sheets';
+import { ArrowLeft, Box, Columns2, Heart, Phone, Share2 } from 'lucide-react';
+import { AMENITIES, BUILDER, IS_DEMO_DATA, PLOTS, PLOT_BY_ID, apart, areaLabel, formatAreaDual } from '@/config/project';
+import { imagesForPlot, whatsappLink, sharePlot } from '@/lib/share';
+import { useStore, hydrateLists } from '@/store/experience';
+import { PlotFacts, roadLine } from '@/components/site/PlotCard';
+import PlanView from '@/components/site/PlanView';
 import ZoomGallery from '@/components/gallery/ZoomGallery';
 import BuilderFooter from '@/components/ui/Footer';
-import { labelCls, WhatsAppLink } from '@/components/ui/ui';
-import FullscreenButton from '@/components/ui/FullscreenButton';
-import { sampleDimensionsForPlot } from '@/lib/sampleAmenities';
-import { loadOverridesFromServer } from '@/lib/applyOverrides';
-import { facingWord } from '@/themes/stone-ink';
+import { Area, BookedNote, WhatsAppLink, statusText, statusTone } from '@/components/ui/ui';
+import { loadChanges } from '@/lib/applyOverrides';
+import { useT } from '@/lib/i18n';
 
-const nearAmenities = (plot: Plot) => AMENITIES.filter(a => a.centroid && Math.hypot(a.centroid.x - plot.centroid.x, a.centroid.y - plot.centroid.y) < 750);
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="mt-8"><h2 className="wide-sm text-[18px]">{title}</h2><div className="mt-2">{children}</div></section>;
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="border-t border-hairline px-6 py-6"><h3 className={labelCls}>{title}</h3><div className="mt-4">{children}</div></section>;
-}
-
-export default function PlotDetail({ plot }: { plot: Plot }) {
-  const [expanded, setExpanded] = useState(false);
-  const [, setPlotVersion] = useState(0);
-  useEffect(() => {
-    loadOverridesFromServer();
-    const onUpd = () => setPlotVersion(v => v + 1);
-    window.addEventListener('plots-updated', onUpd);
-    return () => window.removeEventListener('plots-updated', onUpd);
-  }, []);
-  const { plotImages, general } = useMemo(() => imagesForPlot(plot), [plot]);
-  const images = plotImages.length ? plotImages : general;
-  const shortlist = useStore(s => s.shortlist), toggleShortlist = useStore(s => s.toggleShortlist);
-  const compare = useStore(s => s.compare), toggleCompare = useStore(s => s.toggleCompare);
-  const wa = whatsappLink(plot);
-  const heroUrl = MANIFEST.hero.srcset[2].url;
-  const amenities = nearAmenities(plot);
-
-  const panelHead = (
-    <div className="px-6 pt-2">
-      <div className="flex items-center justify-between">
-        <p className={labelCls}>Plot</p>
-        <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-label={expanded ? 'Collapse details' : 'Expand details'} className="flex h-11 w-11 items-center justify-center lg:hidden">{expanded ? <ChevronDown size={19} strokeWidth={1.5} /> : <ChevronUp size={19} strokeWidth={1.5} />}</button>
-      </div>
-      <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <h1 className="font-display text-[44px] font-light leading-none chip-num">{plot.plotNumber}</h1>
-        <span className="text-[16px] font-normal chip-num">{areaLabel(plot)}</span>
-      </div>
-      <p className={`mt-3 text-[13px] font-medium tracking-[.08em] uppercase ${plot.status === 'available' ? 'text-avail' : plot.status === 'reserved' ? 'text-reserved' : 'text-slate'}`}>
-        {STATUS_LABEL[plot.status]}{plot.primaryFacing ? ` · ${facingWord(plot.primaryFacing)} facing` : ''}
-      </p>
-      {IS_DEMO_DATA && <p className="mt-2 text-[12px] text-slate">Sample availability — to be confirmed with the developer.</p>}
-    </div>
-  );
-
-  const panelBody = (
-    <div className="lg:pb-4">
-      <Section title="Overview">
-        <dl>
-          {([
-            ['Area', formatAreaDual(plot.areaSqFt)],
-            ['Dimensions', plot.dimensions ?? sampleDimensionsForPlot(plot.plotNumber, plot.areaSqFt)],
-            ['Facing', facingWord(plot.primaryFacing)],
-            ['Front road width', plot.roadWidthFt ? `${plot.roadWidthFt} ft` : plot.roadWidthMSource ? `${plot.roadWidthMSource} m` : null],
-            ['Corner plot', plot.cornerPlot ? 'Yes' : 'No'],
-            ...(plot.priceInr ? [['Price', `₹${plot.priceInr.toLocaleString('en-IN')}`]] : []),
-          ] as [string, string | null][]).map(([k, v], i) => v ? (
-            <div key={k} style={{ animation: `reveal-up var(--duration-base) var(--ease-calm) ${i * 50}ms both` }} className="border-b border-hairline py-4">
-              <dt className={labelCls}>{k}</dt><dd className="mt-1.5 text-[16px] chip-num">{v}</dd>
-            </div>
-          ) : null)}
-        </dl>
-      </Section>
-      {plot.status !== 'available' && <Section title={`Plot is ${STATUS_LABEL[plot.status].toLowerCase()}`}>
-        <p className={`${labelCls} mb-3`}>Similar available plots nearby</p>
-        <ul>{[...PLOTS].filter(p => p.status === 'available').sort((a, b) => Math.hypot(a.centroid.x - plot.centroid.x, a.centroid.y - plot.centroid.y) - Math.hypot(b.centroid.x - plot.centroid.x, b.centroid.y - plot.centroid.y)).slice(0, 3).map(p => (
-          <li key={p.id}><Link href={`/plot/${p.plotNumber}`} className="flex min-h-12 items-center justify-between border-b border-hairline text-[15px]"><span>Plot {p.plotNumber}</span><span className="text-[13px] text-slate chip-num">{areaLabel(p)}</span></Link></li>
-        ))}</ul>
-      </Section>}
-      <Section title="Location">
-        <div className="relative overflow-hidden">
-          <img src={heroUrl} alt="Masterplan showing this plot's location" className="w-full" loading="lazy" />
-          <img src={plot.enhancedAsset} alt="" className="absolute" style={{ left: `${(plot.crop.left / MANIFEST.hero.width) * 100}%`, top: `${(plot.crop.top / MANIFEST.hero.height) * 100}%`, width: `${(plot.crop.width / MANIFEST.hero.width) * 100}%` }} />
-          <span className="absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 border-2 border-accent bg-accent/30" style={{ left: `${(plot.centroid.x / MANIFEST.hero.width) * 100}%`, top: `${(plot.centroid.y / MANIFEST.hero.height) * 100}%` }} aria-hidden />
-        </div>
-        <p className="mt-4 text-[13px] leading-relaxed text-slate">{BUILDER.project.location}. Layout sanction ref: {BUILDER.project.sanctionRef}.</p>
-      </Section>
-      {amenities.length > 0 && <Section title="Amenities nearby">
-        <ul className="grid gap-1">{amenities.map(a => <li key={a.id}><Link href={`/amenity/${a.id}`} className="flex min-h-12 items-center justify-between text-[15px]"><span>{a.name}{a.use ? ` · ${a.use}` : ''}</span><span className="text-[13px] text-slate">{a.areaSqFt ? formatAreaDual(a.areaSqFt) : ''}</span></Link></li>)}</ul>
-      </Section>}
-      <Section title="Documents">
-        <p className="text-[14px] leading-relaxed">{BUILDER.project.sanctionRef}. {BUILDER.project.proposalType} — {BUILDER.project.location}. Other approval documents and registration details are to be confirmed by the developer.</p>
-      </Section>
-      <div className="flex items-center gap-6 border-t border-hairline px-6 py-5">
-        <button onClick={() => toggleShortlist(plot.id)} aria-pressed={shortlist.includes(plot.id)} className="flex min-h-11 items-center gap-2 text-[12px] tracking-[.12em] uppercase"><Heart size={16} strokeWidth={1.5} fill={shortlist.includes(plot.id) ? '#9A6B4B' : 'none'} /> {shortlist.includes(plot.id) ? 'Shortlisted' : 'Shortlist'}</button>
-        <button onClick={() => sharePlot(plot)} className="flex min-h-11 items-center gap-2 text-[12px] tracking-[.12em] uppercase"><Share2 size={16} strokeWidth={1.5} /> Share</button>
-        <button onClick={() => toggleCompare(plot.id)} aria-pressed={compare.includes(plot.id)} className={`min-h-11 text-[12px] tracking-[.12em] uppercase border-b ${compare.includes(plot.id) ? 'border-accent text-accent' : 'border-hairline'}`}>Compare</button>
-      </div>
-      <BuilderFooter />
-    </div>
-  );
-
+/** Takes a number, not the plot itself: a plot handed over from the server is a copy that staff changes never reach. */
+export default function PlotDetail({ plotNumber }: { plotNumber: number }) {
+  const plot = PLOT_BY_ID.get(plotNumber)!, t = useT(), [, redraw] = useState(0), [mounted, setMounted] = useState(false), { shortlist, toggleShortlist, compare, toggleCompare } = useStore(), saved = shortlist.includes(plot.id), comparing = compare.includes(plot.id);
+  useEffect(() => { setMounted(true); useStore.getState().setEntered(true); hydrateLists(); void loadChanges(); const f = () => redraw((v) => v + 1); window.addEventListener('plots-updated', f); return () => window.removeEventListener('plots-updated', f); }, []);
+  const { plotImages } = imagesForPlot(plot), amenities = AMENITIES.filter((a) => a.id.startsWith('open')).map((a) => ({ a, m: apart(a, plot) })).sort((x, y) => x.m - y.m);
+  const similar = PLOTS.filter((p) => p.status === 'available' && p !== plot).map((p) => ({ p, d: apart(p, plot) + Math.abs((p.areaSqFt ?? 0) - (plot.areaSqFt ?? 0)) / 12 })).sort((a, b) => a.d - b.d).slice(0, 3).map((x) => x.p);
   return (
-    <div className="flex h-[100dvh] flex-col bg-surface lg:flex-row">
-      <FullscreenButton className="bottom-[calc(env(safe-area-inset-bottom)+84px)]" />
-      <div className="relative min-h-0 flex-1">
-        <Link href={`/?plot=${plot.id}`} className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] z-20 flex h-11 w-11 items-center justify-center bg-surface/95" aria-label="Back to masterplan"><ArrowLeft size={19} strokeWidth={1.5} /></Link>
-        <ZoomGallery images={images} labelPrefix={() => plotImages.length ? 'Plot surroundings' : 'Nearby'} />
+    <main className="min-h-[100dvh] bg-surface lg:grid lg:h-[100dvh] lg:grid-cols-[1fr_460px] lg:overflow-hidden">
+      <div className="relative h-[46dvh] min-h-[300px] lg:h-full">
+        {plotImages.length ? <ZoomGallery images={plotImages} labelPrefix={() => t('Around the plot', 'Plot च्या आसपास')} /> : <PlanView plot={plot.plotNumber} zoom={2} label={t(`Plot ${plot.plotNumber} highlighted on the plan`, `Plan वर plot ${plot.plotNumber}`)} className="h-full w-full" />}
+        <Link href={`/?plot=${plot.id}`} className="absolute left-3 top-[calc(env(safe-area-inset-top)+12px)] flex h-11 w-11 items-center justify-center rounded-control bg-surface shadow-float" aria-label={t('Back to the map', 'Map वर परत जा')}><ArrowLeft size={20} /></Link>
+        <Link href={`/?plot=${plot.id}`} className="absolute bottom-4 left-1/2 flex min-h-12 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-control bg-brand px-5 text-[15px] font-semibold text-white shadow-float"><Box size={18} aria-hidden /> {t('See it in 3D', '3D मध्ये पाहा')}</Link>
       </div>
-      <div className={`flex min-h-0 shrink-0 flex-col bg-surface lg:h-full lg:w-[35%] lg:max-w-[440px] lg:flex-1 lg:border-l lg:border-hairline ${expanded ? 'h-[54dvh]' : 'h-[176px]'} ${plot.status === 'reserved' ? 'saturate-[.6]' : ''}`} style={{ transition: 'height var(--duration-base) var(--ease-calm)' }}>
-        <div className="min-h-0 flex-1 overflow-y-auto pt-3">
-          {panelHead}
-          <div className="lg:hidden">{expanded && panelBody}</div>
-          <div className="hidden lg:block">{panelBody}</div>
+      <div className="lg:flex lg:min-h-0 lg:flex-col lg:border-l lg:border-hairline">
+        <div className="px-5 pb-6 pt-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-7">
+          <h1 className="wide text-[36px]">Plot {plot.plotNumber}</h1>
+          <p className="chip-num mt-1 text-[21px] font-bold"><Area plot={plot} /></p>
+          <p className="mt-1 text-[15px] text-slate"><span className={`font-semibold ${statusTone(plot.status)}`}>{statusText(plot.status, t)}</span> · {roadLine(plot, t)}</p>
+          <BookedNote status={plot.status} className="mt-1 text-[16px]" />
+          {IS_DEMO_DATA && <p className="mt-1 text-[13px] text-slate">{t('Sample availability. Please confirm with us.', 'Availability sample आहे. आमच्याकडून confirm करा.')}</p>}
+          <div className="mt-5 grid grid-cols-3 gap-2">
+            <button onClick={() => toggleShortlist(plot.id)} aria-pressed={saved} className="chip-line"><Heart size={16} fill={saved ? 'currentColor' : 'none'} aria-hidden /> {saved ? 'Saved' : 'Save'}</button>
+            <button onClick={() => toggleCompare(plot.id)} aria-pressed={comparing} className="chip-line"><Columns2 size={16} aria-hidden /> {comparing ? t('Added', 'Add झाला') : 'Compare'}</button>
+            <button onClick={() => sharePlot(plot)} className="chip-line"><Share2 size={16} aria-hidden /> Share</button>
+          </div>
+          {plot.status !== 'available' && <Section title={t('Similar plots that are available', 'असेच available plots')}>{similar.map((p) => <Link key={p.id} href={`/plot/${p.plotNumber}`} className="flex min-h-12 items-center justify-between border-b border-hairline text-[16px]"><span className="font-semibold">Plot {p.plotNumber}</span><span className="chip-num text-slate">{areaLabel(p)}</span></Link>)}</Section>}
+          <Section title={t('Plot details', 'Plot ची संपूर्ण माहिती')}><PlotFacts plot={plot} /></Section>
+          <Section title={t('Open spaces', 'Open spaces')}>{amenities.map(({ a, m }) => <Link key={a.id} href={`/amenity/${a.id}`} className="flex min-h-12 items-center justify-between gap-3 border-b border-hairline py-2 text-[16px]"><span>{formatAreaDual(a.areaSqFt)}</span><span className="chip-num whitespace-nowrap text-slate">{t(`${Math.round(m / 5) * 5} m away`, `${Math.round(m / 5) * 5} m अंतरावर`)}</span></Link>)}</Section>
+          <Section title={t('Papers', 'कागदपत्रे')}><p className="text-[15px] leading-relaxed">{t(`Plot ${plot.planNumber} on the Gat No. 102/1/${plot.gat} plan. ${BUILDER.project.sanctionRef}. Other approvals and registration details are to be confirmed by the developer.`, `Gat No. 102/1/${plot.gat} च्या plan मध्ये plot ${plot.planNumber}. ${BUILDER.project.sanctionRef}. इतर approvals आणि registration ची माहिती developer कडून confirm करा.`)}</p></Section>
+          <div className="-mx-5 mt-8 lg:-mx-7"><BuilderFooter /></div>
         </div>
-        <div className="flex shrink-0 items-center gap-5 border-t border-hairline bg-surface px-6 py-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
-          <a href={BUILDER.phoneHref} className="flex min-h-12 items-center gap-2 text-[12px] tracking-[.12em] uppercase border-b border-hairline text-charcoal hover:border-accent"><Phone size={16} strokeWidth={1.5} /> Call</a>
-          <WhatsAppLink href={wa ?? BUILDER.phoneHref} className="flex-1">Enquire on WhatsApp</WhatsAppLink>
+        <div className="sticky bottom-0 flex gap-2 border-t border-hairline bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 lg:px-7">
+          <a href={BUILDER.phoneHref} className="btn-secondary px-5"><Phone size={17} aria-hidden /> {t('Call', 'Call करा')}</a>
+          <WhatsAppLink href={whatsappLink(plot, t, mounted) ?? BUILDER.phoneHref} className="flex-1">{t('Ask on WhatsApp', 'WhatsApp वर विचारा')}</WhatsAppLink>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

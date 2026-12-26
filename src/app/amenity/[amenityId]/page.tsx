@@ -1,51 +1,42 @@
-'use client';
-import { use, useMemo } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Phone } from 'lucide-react';
-import { AMENITY_BY_ID, BUILDER, MANIFEST, PLOTS, areaLabel, formatAreaDual } from '@/config/project';
-import ZoomGallery from '@/components/gallery/ZoomGallery';
+import { AMENITIES, AMENITY_BY_ID, BUILDER, PLOTS, apart, areaLabel, formatAreaDual } from '@/config/project';
+import { canonical } from '@/lib/siteUrl';
+import { T } from '@/lib/i18n';
+import PlanView from '@/components/site/PlanView';
 import BuilderFooter from '@/components/ui/Footer';
-import { WhatsAppLink, labelCls } from '@/components/ui/ui';
-import FullscreenButton from '@/components/ui/FullscreenButton';
+import { WhatsAppLink } from '@/components/ui/ui';
 
-export default function AmenityPage({ params }: { params: Promise<{ amenityId: string }> }) {
-  const { amenityId } = use(params);
-  const a = AMENITY_BY_ID.get(amenityId);
-  if (!a) notFound();
-  const images = useMemo(() => (a!.images || []).map(id => MANIFEST.gallery.find((g: any) => g.imageId === id)).filter(Boolean), [a]);
-  const nearby = [...PLOTS].filter(p => a!.centroid && Math.hypot(p.centroid.x - a!.centroid.x, p.centroid.y - a!.centroid.y) < 900)
-    .sort((x, y) => Math.hypot(x.centroid.x - a!.centroid!.x, x.centroid.y - a!.centroid!.y) - Math.hypot(y.centroid.x - a!.centroid!.x, y.centroid.y - a!.centroid!.y)).slice(0, 8);
-  const wa = `https://wa.me/${BUILDER.whatsappNumber}?text=${encodeURIComponent(`Hello, I am interested in ${BUILDER.project.nameShort} (Amenity: ${a!.name}). Please share details.`)}`;
+type Props = { params: Promise<{ amenityId: string }> };
+export const dynamicParams = false;
+export const generateStaticParams = () => AMENITIES.map((a) => ({ amenityId: a.id }));
+export async function generateMetadata({ params }: Props): Promise<Metadata> { const a = AMENITY_BY_ID.get((await params).amenityId); return a ? { title: a.name, description: a.description, alternates: canonical(`/amenity/${a.id}`) } : {}; }
+
+export default async function AmenityPage({ params }: Props) {
+  const a = AMENITY_BY_ID.get((await params).amenityId); if (!a) notFound();
+  const nearby = [...PLOTS].sort((x, y) => apart(x, a) - apart(y, a)).slice(0, 8), wa = `https://wa.me/${BUILDER.whatsappNumber}?text=${encodeURIComponent(`Hello, I am interested in ${BUILDER.project.nameShort}. Please share details.`)}`;
   return (
-    <div className="flex h-[100dvh] flex-col bg-surface lg:flex-row">
-      <FullscreenButton className="bottom-[calc(env(safe-area-inset-bottom)+84px)]" />
-      <div className="relative h-[44dvh] shrink-0 lg:h-auto lg:flex-1">
-        <Link href="/" className="absolute left-4 top-[calc(env(safe-area-inset-top)+12px)] z-20 flex h-11 w-11 items-center justify-center bg-surface/95" aria-label="Back to masterplan"><ArrowLeft size={19} strokeWidth={1.5} /></Link>
-        <ZoomGallery images={images} labelPrefix={() => a!.name} />
+    <main className="min-h-[100dvh] bg-surface lg:grid lg:h-[100dvh] lg:grid-cols-[1fr_460px] lg:overflow-hidden">
+      <div className="relative h-[46dvh] min-h-[300px] lg:h-full">
+        <PlanView focus={a.poly} zoom={2} label={`${a.name} on the plan`} className="h-full w-full" />
+        <Link href="/" className="absolute left-3 top-[calc(env(safe-area-inset-top)+12px)] flex h-11 w-11 items-center justify-center rounded-control bg-surface shadow-float" aria-label="Back to the map"><ArrowLeft size={20} /></Link>
       </div>
-      <aside className="flex min-h-0 flex-1 flex-col bg-surface lg:w-[35%] lg:max-w-[440px] lg:flex-none lg:border-l lg:border-hairline">
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="px-6 py-6">
-            <p className={labelCls}>Amenity</p>
-            <h1 className="mt-3 font-display text-[38px] font-light leading-tight">{a!.name}</h1>
-            {a!.use && <p className="mt-3 text-[13px] tracking-[.1em] uppercase text-accent">{a!.use} use</p>}
-            {a!.areaSqFt && <p className="mt-2 text-[18px] chip-num">{formatAreaDual(a!.areaSqFt)}</p>}
-            <p className="mt-5 text-[15px] leading-relaxed">{a!.description}</p>
-            {nearby.length > 0 && <>
-              <h2 className={`${labelCls} mt-8`}>Nearby plots</h2>
-              <ul className="mt-3">{nearby.map(p => (
-                <li key={p.id}><Link href={`/plot/${p.plotNumber}`} className="flex min-h-12 items-center justify-between border-b border-hairline text-[15px]"><span>Plot {p.plotNumber}</span><span className="text-[13px] text-slate chip-num">{areaLabel(p)}</span></Link></li>
-              ))}</ul>
-            </>}
-          </div>
-          <BuilderFooter />
+      <div className="lg:flex lg:min-h-0 lg:flex-col lg:border-l lg:border-hairline">
+        <div className="px-5 pb-6 pt-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-7">
+          <h1 className="wide text-[30px]"><T en={a.name} mr={a.name.replace(' — ', ', ')} /></h1>
+          <p className="chip-num mt-2 text-[18px]">{formatAreaDual(a.areaSqFt)}</p>
+          <p className="mt-4 text-[16px] leading-relaxed"><T en={a.description} mr={`${a.id.startsWith('open') ? 'देगाव, उत्तर सोलापूर येथील layout मधील open space' : 'Layout मधील MSEB transformer ची जागा'}, validation layout ${a.id.endsWith('-c') ? 'DDMCS-26-51214' : 'DDMCS-26-51211'} प्रमाणे.`} /></p>
+          <h2 className="wide-sm mt-8 text-[18px]"><T en="Closest plots" mr="जवळचे plots" /></h2>
+          {nearby.map((p) => <Link key={p.id} href={`/plot/${p.plotNumber}`} className="flex min-h-12 items-center justify-between border-b border-hairline text-[16px]"><span className="font-semibold">Plot {p.plotNumber}</span><span className="chip-num text-slate">{areaLabel(p)}</span></Link>)}
+          <div className="-mx-5 mt-8 lg:-mx-7"><BuilderFooter /></div>
         </div>
-        <div className="flex shrink-0 items-center gap-5 border-t border-hairline bg-surface px-6 py-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
-          <a href={BUILDER.phoneHref} className="flex min-h-12 items-center gap-2 text-[12px] tracking-[.12em] uppercase border-b border-hairline text-charcoal"><Phone size={16} strokeWidth={1.5} /> Call</a>
-          <WhatsAppLink href={wa} className="flex-1">Enquire on WhatsApp</WhatsAppLink>
+        <div className="sticky bottom-0 flex gap-2 border-t border-hairline bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 lg:px-7">
+          <a href={BUILDER.phoneHref} className="btn-secondary px-5"><Phone size={17} aria-hidden /> <T en="Call" mr="Call करा" /></a>
+          <WhatsAppLink href={wa} className="flex-1"><T en="Ask on WhatsApp" mr="WhatsApp वर विचारा" /></WhatsAppLink>
         </div>
-      </aside>
-    </div>
+      </div>
+    </main>
   );
 }

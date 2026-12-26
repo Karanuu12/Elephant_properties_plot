@@ -1,28 +1,19 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Maximize, Minimize } from 'lucide-react';
+import { useT } from '@/lib/i18n';
 
-export default function FullscreenButton({ className = '' }: { className?: string }) {
-  const [isFs, setIsFs] = useState(false);
-  const [supported, setSupported] = useState(false);
+/** Full screen where the browser allows it (not on iPhone). */
+export function useFullscreen() {
+  const [on, setOn] = useState(false), [supported, setSupported] = useState(false);
   useEffect(() => {
-    const update = () => setIsFs(!!document.fullscreenElement);
-    setSupported(!!document.fullscreenEnabled);
-    update();
-    document.addEventListener('fullscreenchange', update);
-    return () => document.removeEventListener('fullscreenchange', update);
+    const update = () => setOn(!!document.fullscreenElement); setSupported(!!document.fullscreenEnabled); update();
+    document.addEventListener('fullscreenchange', update); return () => document.removeEventListener('fullscreenchange', update);
   }, []);
-  if (!supported) return null;
-  const toggle = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-    } catch { /* unsupported/denied (e.g. iPhone Safari) — button stays hidden there */ }
-  };
-  return (
-    <button type="button" onClick={toggle} aria-label={isFs ? 'Exit full screen' : 'Enter full screen'} title={isFs ? 'Exit full screen' : 'Full screen'}
-      className={`fixed bottom-[calc(env(safe-area-inset-bottom)+16px)] right-4 z-40 flex h-11 w-11 items-center justify-center rounded-control bg-surface/95 text-charcoal ${className}`}>
-      {isFs ? <Minimize size={18} strokeWidth={1.5} /> : <Maximize size={18} strokeWidth={1.5} />}
-    </button>
-  );
+  const toggle = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { /* refused by the browser */ } };
+  return { on, supported, toggle };
+}
+export default function FullscreenButton({ className = '' }: { className?: string }) {
+  const t = useT(), { on, supported, toggle } = useFullscreen(); if (!supported) return null;
+  return <button type="button" onClick={toggle} aria-label={on ? t('Exit full screen', 'Full screen बंद करा') : t('Enter full screen', 'Full screen करा')} title={on ? t('Exit full screen', 'Full screen बंद करा') : t('Full screen', 'Full screen')} className={`h-11 w-11 items-center justify-center text-ink ${className}`}>{on ? <Minimize size={18} /> : <Maximize size={18} />}</button>;
 }

@@ -1,15 +1,26 @@
-import type { Metadata } from 'next';
-import { Figtree, Newsreader } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Archivo } from 'next/font/google';
+import localFont from 'next/font/local';
+import Toaster from '@/components/ui/Toaster';
+import { SITE_URL } from '@/lib/siteUrl';
 import './globals.css';
 
-const bodyFont = Figtree({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap' });
-const displayFont = Newsreader({ subsets: ['latin'], weight: ['300', '400'], variable: '--font-display-face', display: 'swap' });
+const font = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-body', display: 'swap' });
+// Marathi letters only, 1/5 of the full font's size: scripts/build-font.py.
+const marathi = localFont({
+  src: [{ path: '../assets/anek-devanagari-regular.woff2', weight: '400 599' }, { path: '../assets/anek-devanagari-bold.woff2', weight: '600 900' }],
+  variable: '--font-marathi', display: 'swap', adjustFontFallback: false, declarations: [{ prop: 'unicode-range', value: 'U+0900-097F, U+200C-200D, U+25CC' }],
+});
+// Runs before the first paint: a shared plot link goes straight to the map, without a glimpse of the welcome page.
+const early = "if(location.pathname==='/'&&/[?&]plot=/.test(location.search))document.documentElement.setAttribute('data-entered','')";
 
 export const metadata: Metadata = {
-  title: 'Elephant Properties Layout, Degaon — Interactive Masterplan',
-  description: 'Interactive masterplan for Elephant Properties residential layout at Gat No. 102/1/C & 102/1/D, Degaon, North Solapur.',
+  ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
+  title: { default: 'स्वप्न नगरी (Swapna Nagari) by Elephant Properties: plots in Solapur', template: '%s | Swapna Nagari, Elephant Properties' },
+  description: 'See all 121 plots of Swapna Nagari in 3D on the satellite map. Gat No. 102/1/C and 102/1/D, Degaon, North Solapur.',
 };
-export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' as const };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#bd1a8d' };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}><body>{children}</body></html>;
+  return <html lang="mr" className={`${font.variable} ${marathi.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: early }} /></head><body>{children}<Toaster /></body></html>;
 }

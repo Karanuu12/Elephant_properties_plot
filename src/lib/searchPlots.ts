@@ -1,5 +1,5 @@
 import { PLOTS, STATUS_LABEL, type Plot } from '@/config/project';
-import { facingWord } from '@/themes/stone-ink';
+import { facingWord } from '@/lib/facing';
 
 /** Exact plot-number match (e.g. "24" -> Plot 24), or null. */
 export function exactPlotNumber(q: string): Plot | null {
@@ -10,7 +10,7 @@ export function exactPlotNumber(q: string): Plot | null {
 
 /** Similar-results search for non-numeric (or partial) queries: matches number, area, facing, status and keywords. */
 export function searchPlots(q: string, limit = 8): Plot[] {
-  const t = q.trim().toLowerCase();
+  const t = [['पूर्व', 'east'], ['पश्चिम', 'west'], ['उत्तर', 'north'], ['दक्षिण', 'south'], ['कॉर्नर', 'corner'], ['उपलब्ध', 'available'], ['बुक', 'booked']].reduce((s, [mr, en]) => (s.includes(mr) ? en : s), q.trim().toLowerCase());
   if (!t) return [];
   const scored: { p: Plot; s: number }[] = [];
   for (const p of PLOTS) {

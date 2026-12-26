@@ -1,35 +1,31 @@
-# Missing information — Elephant Properties (Degaon)
+# Missing information: Elephant Properties (Degaon)
 
-Everything below is needed from Elephant Properties / the client. Nothing here has been invented in the site.
+Needed from Elephant Properties. Nothing here has been invented on the site.
 
-## Blocking (site is ready for these, content pending)
-1. **Per-plot glow PNGs 118–121 missing** — received 2026-12-24: `plot_001.png` … `plot_117.png`
-   (all 2720×1530 with alpha, aligned to the hero, 0 ID-map overlaps; built and verified — tap/glow works).
-   Still awaited: `plot_118.png` … `plot_121.png` (Gat 102/1/D source plots 75–78).
-   On arrival: drop into `source-assets/output_plots_fullcanvas/` and run `npm run assets:build` — no code changes.
-   Interim build used `ALLOW_MISSING_MASKS=1`; `npm run assets:validate` correctly fails until all 121 exist.
-2. **Phone / WhatsApp number** — header Call/WhatsApp buttons currently point nowhere (`tel:` / empty `wa.me`).
-   Also needed: email, website, office address (only the Degaon site address is known).
-3. **Availability per plot** — Available / Booked / Sold for all 121 plots. Currently `unknown` ("Status to be confirmed") for every plot; no sample statuses are faked.
-4. **Recommended / featured plots** — none marked yet (Akkalkot had a client list; Elephant list awaited).
+## Needed before going live
+1. **Availability of each plot.** `plots.json` holds sample statuses (`isDemoData: true`), which the site labels "Sample availability".
+   Set `isDemoData: false` once the real list is in.
+2. **Recommended plots.** 15 are marked as samples. Confirm or replace them.
+   The sample booked and recommended flags stayed on the same spots on the ground when the plot numbers were corrected to match the plan.
+3. **Google Map Tiles API key**, if Google imagery is wanted. Until then the site shows Esri satellite imagery. See `README.md`.
+4. **Email and office address.** Only phone, WhatsApp, Instagram, Facebook and the site address are known (`src/data/builder.json`).
 
-## Content to confirm
-5. **Prices** — none supplied; pricing stays hidden (`publicPricing: false`).
-6. **Amenity polygons on the hero** — open spaces (Gat C 1,337.38 sq m; Gat D 1,458.47 sq m) and MSEB transformers (25 sq m each) are in `src/data/amenities.json` with areas from the DWGs, but their on-hero polygons still need tracing (do with the plot PNGs).
-7. **Gallery photos** — none in the plot galleries yet (pages show "Images to be added").
-   The client's location map is kept at `source-assets/location-map.jpg` (converted from the CMYK
-   original); it was removed from `Images/` because as a generic gallery image it rendered as a
-   misleading dark hero on every plot page. Real site/photos awaited; the location map can be
-   placed in the Location section if the client wants it there.
-8. **RERA / sanction number** — DWG title blocks show validation layouts DDMCS-26-51214 & DDMCS-26-51211 dated 08/06/2026 (engineer: Tilak Diddi, Solapur). Final sanction number and RERA number not supplied — not displayed.
-9. **North arrow** — layout north is assumed DWG +y (PDF shows a north arrow); `northVerified: false` in `src/config/project.ts` until the client confirms.
-10. **Tagline / since / customers** — `src/data/builder.json` placeholders are blank; supply brand lines if wanted.
-11. **Preset layout condition** — Akkalkot site showed "Sample availability" because statuses were demo data; once real availability arrives (item 3), set `isDemoData: false` in `src/data/plots.json`.
+## To confirm
+5. **Corner coordinates.** The plan fits the four supplied points to within 1.8–3.3 m, which is normal for points picked by hand on a map.
+   Surveyed coordinates would place it more exactly. Put them in `source-assets/site-corners.json` and run `npm run site:build`.
+6. **Facings.** They now follow the real compass direction from the corner coordinates (the top of the printed plan is east, not north).
+   Please check a few plots on site, since buyers rely on this for Vastu.
+7. **RERA and final sanction numbers.** The plans show validation layouts DDMCS-26-51214 and DDMCS-26-51211 dated 08/06/2026
+   (engineer: Tilak Diddi, Solapur). No other number was supplied, so none is shown.
+8. **Two distances in the supplied "nearby" list.** It gives 2.5 km to the railway station and to the RTO office. On OpenStreetMap the
+   straight lines are already about 2.8 km and 3.0 km, and a road cannot be shorter. Shown as supplied, marked approximate (`src/data/highlights.json`).
+9. **Site photos.** None yet, so the gallery is hidden. See `ASSET_GUIDE.md` for adding them.
+10. **Tagline, year established, customers.** Blank in `src/data/builder.json`.
 
 ## Supplied and used
-- DWGs: Gat 102/1/C (43 plots) + Gat 102/1/D (78 plots) — areas/dims/types/roads/open spaces extracted
-  (`scripts/extract-elephant-dwg.py`; 18 corner plots, 9 park-facing, all facings derived from road adjacency).
-- Hero image: `HeroSectionImage.png` (2720×1530) → pipeline copy `Hero_section_image_horizontal.png`.
-- Logo: `Elephant Properties Logo…pdf` p.2 (green on white) → `public/elephant-properties-logo.png` (white removed).
-- Location: Google Maps short link from `source-assets/google_map_link.txt` (used as-is; coordinates not guessed).
-- Layout Plan PDF (combined C-over-D sheet) — reference only.
+- DWG files for both layouts: plots, roads, open spaces and transformer areas.
+- Layout plan PDF, used to check the numbering.
+- Four corner coordinates and the Google Maps link.
+- Logo PDF → `source-assets/elephant-properties-logo.png`.
+- Campaign posters: Swapna Nagari logo, brand ambassador, slogan and colours.
+- Marathi "nearby" list (PDF) and the Instagram and Facebook links.

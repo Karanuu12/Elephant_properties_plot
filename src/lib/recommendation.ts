@@ -1,8 +1,9 @@
 import { PLOTS, type Plot } from '@/config/project';
-import { facingWord } from '@/themes/stone-ink';
+import { facingName, facingWord } from '@/lib/facing';
+import { tr } from '@/lib/i18n';
 
-export interface Prefs { facing?: string; minArea?: number; maxArea?: number; corner?: boolean; minRoadWidth?: number; maxBudgetInr?: number }
-export const WEIGHTS = { facing: 30, area: 25, budget: 20, corner: 10, roadWidth: 10, amenityProximity: 5 } as const;
+export interface Prefs { facing?: string; minArea?: number; maxArea?: number; corner?: boolean; minRoadWidth?: number }
+export const WEIGHTS = { facing: 30, area: 25, corner: 10, roadWidth: 10, amenityProximity: 5 } as const;
 
 const eligible = (p: Plot) => p.status === 'available';
 
@@ -10,19 +11,18 @@ const eligible = (p: Plot) => p.status === 'available';
 export function rankPlots(prefs: Prefs): { id: string; tier: number; score: number; reasons: string[] }[] {
   const applicable: [keyof typeof WEIGHTS, boolean][] = [
     ['facing', !!prefs.facing], ['area', prefs.minArea != null || prefs.maxArea != null],
-    ['budget', prefs.maxBudgetInr != null], ['corner', prefs.corner != null],
+    ['corner', prefs.corner != null],
     ['roadWidth', prefs.minRoadWidth != null],
   ];
   const activeWeight = applicable.filter(([, on]) => on).reduce((s, [k]) => s + WEIGHTS[k], 0) || 1;
   const scored = PLOTS.filter(eligible).map(p => {
     let score = 0; const reasons: string[] = []; const hits = (w: number) => { score += (w / activeWeight) * 100; };
-    if (prefs.facing) { if (facingWord(p.primaryFacing) === prefs.facing || p.additionalFacings.some(f => facingWord(f) === prefs.facing)) { hits(WEIGHTS.facing); reasons.push(`Matches your preferred ${prefs.facing.toLowerCase()} facing`); } }
+    if (prefs.facing) { if (facingWord(p.primaryFacing) === prefs.facing || p.additionalFacings.some(f => facingWord(f) === prefs.facing)) { hits(WEIGHTS.facing); reasons.push(tr(`Matches your preferred ${prefs.facing.toLowerCase()} facing`, `तुम्हाला हवी ती दिशा: ${facingName(prefs.facing, tr)}`)); } }
     if (prefs.minArea != null || prefs.maxArea != null) {
-      if (p.areaSqFt != null && (prefs.minArea == null || p.areaSqFt >= prefs.minArea) && (prefs.maxArea == null || p.areaSqFt <= prefs.maxArea)) { hits(WEIGHTS.area); reasons.push('Within your preferred area range'); }
+      if (p.areaSqFt != null && (prefs.minArea == null || p.areaSqFt >= prefs.minArea) && (prefs.maxArea == null || p.areaSqFt <= prefs.maxArea)) { hits(WEIGHTS.area); reasons.push(tr('Within your preferred area range', 'तुम्हाला हव्या त्या size मध्ये')); }
     }
-    if (prefs.maxBudgetInr != null && p.priceInr != null && p.priceInr <= prefs.maxBudgetInr) { hits(WEIGHTS.budget); reasons.push('Within your budget'); }
     if (prefs.corner) { if (p.cornerPlot === true) { hits(WEIGHTS.corner); reasons.push('Corner plot'); } }
-    if (prefs.minRoadWidth != null && p.roadWidthFt != null && p.roadWidthFt >= prefs.minRoadWidth) { hits(WEIGHTS.roadWidth); reasons.push('Wider road access'); }
+    if (prefs.minRoadWidth != null && p.roadWidthFt != null && p.roadWidthFt >= prefs.minRoadWidth) { hits(WEIGHTS.roadWidth); reasons.push(tr('Wider road access', 'समोर मोठा road')); }
     return { id: p.id, score: Math.round(score), reasons, featuredPriority: p.featuredPriority ?? 999 };
   }).filter(r => r.score > 0)
     .sort((a, b) => b.score - a.score || a.featuredPriority - b.featuredPriority);
@@ -33,5 +33,5 @@ export function rankPlots(prefs: Prefs): { id: string; tier: number; score: numb
 
 /** Developer-featured available plots (separately labelled, never as buyer recommendations). */
 export function featuredPlots() {
-  return PLOTS.filter(p => p.featured && eligible(p)).sort((a, b) => (a.featuredPriority ?? 99) - (b.featuredPriority ?? 99));
+  return PLOTS.filter(p => p.recommended && eligible(p)).sort((a, b) => (a.featuredPriority ?? 99) - (b.featuredPriority ?? 99));
 }

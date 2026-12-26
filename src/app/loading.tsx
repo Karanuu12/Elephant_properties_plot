@@ -1,2 +1,2 @@
-import PageSkeleton from '@/components/ui/PageSkeleton';
-export default function Loading() { return <PageSkeleton variant="map" />; }
+import Loading from '@/components/site/Loading';
+export default function PageLoading() { return <Loading progress={0} done={false} />; }

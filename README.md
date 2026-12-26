@@ -1,36 +1,50 @@
-# Elephant Properties — interactive plotted-development sales website
+# स्वप्न नगरी (Swapna Nagari) by Elephant Properties: 3D plot map
 
-Elephant Properties layout at **Gat No. 102/1/C & 102/1/D, Degaon, Tal. North Solapur, Dist. Solapur** — built on the same PlotSell3D masterplan engine as the Akkalkot Gramin site (main branch).
+Sales website for the 121 plots at **Gat No. 102/1/C & 102/1/D, Degaon, Tal. North Solapur, Dist. Solapur**.
+Visitors move around the real site in 3D on live satellite imagery, open any plot for its full details, see it from its road, and show a sample home on it.
 
-- **121 plots**: Gat 102/1/C plots 1–43 (DDMCS-26-51214) + Gat 102/1/D plots 44–121 (DDMCS-26-51211 source 1–78). Areas, dimensions and facings are extracted from the sanctioned DWGs — see Scripts.
-- **Status: 117 of 121 plot glow PNGs received and built.** Client cutouts `plot_001.png` … `plot_117.png` are in `source-assets/output_plots_fullcanvas/` (all 2720×1530, alpha-verified, 0 ID-map overlaps) and `npm run assets:build` has generated the glow cutouts + tap ID map. **Still missing: `plot_118.png` … `plot_121.png`** (Gat 102/1/D source plots 75–78) — those 4 plots are absent from the site until the files arrive; drop them in and re-run `npm run assets:build` (no code changes). `npm run assets:validate` fails until then (missing-mask errors only); interim builds used `ALLOW_MISSING_MASKS=1 npm run assets:build`. See `MISSING_INFO.md`.
+- Opens in Marathi (with everyday English words such as "Plot"), with an English switch.
+- Plots 1–43 are Gat 102/1/C (DDMCS-26-51214) and 44–121 are Gat 102/1/D (DDMCS-26-51211), numbered as on the layout plan.
+- Every boundary, area and side length comes from the DWG files, fitted to the four corner coordinates from the client and never stretched.
+- No prices anywhere, including the admin panel. A test guards this.
+- Availability is still sample data. See `MISSING_INFO.md`.
 
 ## Run
 ```bash
 npm install
-npm run assets:build       # full build once plot PNGs are present (see above)
-npm run assets:validate
-npm run dev                # http://localhost:3000
+npm run dev        # http://localhost:3000, staff login admin / admin123
 ```
 
 ## Commands
-- `npm run build` / `npm run start` — production.
-- `npm run typecheck`
-- `npm run test:e2e` — Playwright (360–1920 class viewports).
-- `npm run perf:measure` — asset size report.
+| Command | What it does |
+|---|---|
+| `npm run build` | Static site → `out/` |
+| `npm start` | Runs `out/` and the Worker as on Cloudflare, at http://localhost:3100 |
+| `npm run preview` | Both of the above |
+| `npm run deploy` | Builds and publishes to Cloudflare. First read `DEPLOY.md` |
+| `npm run typecheck` | TypeScript check |
+| `npm run test:e2e` | Browser tests on two phone sizes, desktop and phone landscape, against the real Worker |
+| `npm run site:build` | DWG files + corner coordinates → `src/generated/site.json` and the facings in `plots.json` |
+| `npm run kit:build` | Blender → homes, trees and street furniture |
 
-## Data pipeline (DWG → inventory)
-```bash
-node scripts/dwg-to-json.mjs "source-assets/DDMCS-26-51214_Validation_R0 (1).dwg" .dwg-dump-c.json
-node scripts/dwg-to-json.mjs "source-assets/DDMCS-26-51211_Validation_R0 (1).dwg" .dwg-dump-d.json
-python scripts/extract-elephant-dwg.py .dwg-dump-c.json .dwg-dump-d.json
-# -> rewrites src/data/plots.json (121 plots) + generated-assets/elephant-geo.json
-```
-Areas/dimensions come from the DWG block names (validated against drawn polygon areas after print-scale normalisation); facing/corner/park-facing are derived from road/open-space adjacency. Availability is `unknown` for every plot until Elephant Properties supplies it — nothing is estimated.
+With Chrome installed, `PW_CHANNEL=chrome npm run test:e2e` uses the graphics card and is much faster.
 
-## Configuration
-- Plot inventory (availability, featured, areaSqFt, facing…): `src/data/plots.json` — regenerate from DWG with the pipeline above; small status edits can be made directly.
-- Builder details, logo, maps link: `src/data/builder.json`.
-- Highlight preset / dimming: `scripts/assets-lib.mjs` → `npm run assets:build` → `npm run assets:preview`.
+## Where things are
+| Folder | Contents |
+|---|---|
+| `src/app/` | Pages: map, one page per plot, open spaces, admin |
+| `src/components/site/` | Welcome page, and the controls and cards over the map |
+| `src/scene/` | The 3D view: camera, plots, satellite ground, homes, touch |
+| `src/lib/i18n.tsx` | Languages. Text is written in place as `t('English', 'मराठी')` |
+| `src/server/api.ts` | The whole API, shared by the Worker and `npm run dev` |
+| `worker/` | Cloudflare Worker and its database access |
+| `src/data/` | `plots.json` availability and facing · `builder.json` phone, WhatsApp, social links · `highlights.json` the client's nearby list · `nearby.json` places from OpenStreetMap |
+| `src/assets/` | Logos, photo, fonts and 3D models as sent to visitors |
+| `source-assets/` | Originals: DWG, PDF, full-size cutouts, Blender output. Never sent to visitors |
 
-Docs: ASSET_GUIDE.md · MISSING_INFO.md · DEVELOPMENT_PLAN.md · PERFORMANCE.md
+## Satellite imagery
+Without a key the site uses live Esri World Imagery. For Google's, create a Google Cloud key with the **Map Tiles API** enabled,
+restrict it to your domain, and set `NEXT_PUBLIC_GOOGLE_MAPS_KEY` as a build variable. Tiles are always requested live with
+the provider's credit on screen; do not save them into the repo. The Google path has not been run with a real key yet.
+
+More: `DEPLOY.md` · `ASSET_GUIDE.md` · `MISSING_INFO.md` · `PERFORMANCE.md`

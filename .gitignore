@@ -4,16 +4,9 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 
-# Generated web derivatives ARE tracked (public/generated/ + src/generated/):
-# the deployed site serves them directly; regenerate with `npm run assets:build` after replacing source assets.
-
 # Test + audit output
 test-results/
 playwright-report/
-.audit/
-perf/
-generated-assets/
-generated-assets-report.json
 
 # Local env
 .env
@@ -26,9 +19,6 @@ coverage/
 *.log
 .DS_Store
 
-# Elephant client originals: the 35 MB CMYK location-map original and the
-# duplicate hero filename stay local (Hero_section_image_horizontal.png is the
-# tracked pipeline copy). Generated derivatives above are tracked.
-source-assets/LOCATION MAP*.jpeg
-source-assets/HeroSectionImage.png
-generated-assets/elephant-geo.json
+# Local stand-in for the Cloudflare Worker and its secrets
+.wrangler/
+.dev.vars*

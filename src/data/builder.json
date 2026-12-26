@@ -3,7 +3,6 @@
   "tagline": "",
   "since": null,
   "customers": "",
-  "logo": "/elephant-properties-logo.png",
   "phoneDisplay": "+91 96736 00900",
   "phoneHref": "tel:+919673600900",
   "whatsappNumber": "919673600900",
@@ -11,7 +10,10 @@
   "website": "",
   "address": "Gat No. 102/1/C & 102/1/D, Degaon, Tal. North Solapur, Dist. Solapur, Maharashtra",
   "mapsQuery": "https://www.google.com/maps/place/Elephant+Properties+-+Swapna+Nagari/@17.6527356,75.8696737,963m/data=!3m2!1e3!4b1!4m6!3m5!1s0x3bc5d100063a76b3:0x50194492cf31e31c!8m2!3d17.6527356!4d75.8696737!16s%2Fg%2F11_2bz5r2n?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
-  "social": [],
+  "social": [
+    { "name": "Instagram", "url": "https://www.instagram.com/elephant_properties_" },
+    { "name": "Facebook", "url": "https://www.facebook.com/share/1KuzhoMUfB/" }
+  ],
   "credit": "Digital experience by The Unbuilt Studios",
   "project": {
     "name": "Proposed Residential Layout — Gat No. 102/1/C & 102/1/D, Degaon, North Solapur",
