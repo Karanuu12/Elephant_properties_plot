@@ -1,5 +1,5 @@
 // The site's whole API: plot changes, staff login and visit requests. It only uses web standards, so the same code runs
-// in the Cloudflare Worker (worker/index.ts) and in `npm run dev` (src/app/api/[...path]/route.dev.ts).
+// in the Cloudflare Worker (worker/index.ts), on Vercel (route.vercel.ts) and in `npm run dev` (route.dev.ts).
 import { z } from 'zod';
 import plotsRaw from '@/data/plots.json';
 
@@ -32,9 +32,16 @@ export interface PlotStore { read(): Promise<PlotChange[]>; save(changes: PlotCh
 export interface ApiSettings {
   ADMIN_PASSWORD?: string; EXECUTIVE_PASSWORD?: string; ADMIN_SECRET?: string; ENQUIRY_WEBHOOK_URL?: string;
   store: PlotStore;
+  /** The visitor's address as the host reports it (never a header the visitor can write), for the limits below. */
+  visitor: string;
+  /** What to tell staff while no password is set. */
+  setup?: string;
   /** False once a visitor has made more than `limit` requests of this kind within a minute. */
   allow(kind: string, visitor: string, limit: number): Promise<boolean>;
 }
+
+/** Something the owner still has to switch on. Its message is shown to staff. */
+export class SetupError extends Error {}
 
 const PLOT_IDS = new Set(plotsRaw.plots.map((p) => p.id)), HOURS = 8, COOKIE = 'ps_admin', DEMO = ['admin123', 'executive123'];
 const json = (body: unknown, code = 200, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers } });
@@ -60,8 +67,8 @@ async function login(req: Request, s: ApiSettings, visitor: string) {
   if (!(await s.allow('login', visitor, 8))) return no('Too many attempts. Try again in a minute.', 429);
   const body = Login.safeParse(await req.json().catch(() => null)); if (!body.success) return no('Enter username and password.', 400);
   const role = body.data.username.trim().toLowerCase(), want = role === 'admin' ? s.ADMIN_PASSWORD : role === 'executive' ? s.EXECUTIVE_PASSWORD : undefined;
-  if (!s.ADMIN_SECRET || !s.ADMIN_PASSWORD) return no('Staff login is not set up on this server yet.', 503);
-  if (!want || !(await same(s.ADMIN_SECRET, body.data.password, want))) return no('Invalid credentials.', 401);
+  if (!s.ADMIN_SECRET || !s.ADMIN_PASSWORD) return no(s.setup ?? 'Staff login is not set up on this server yet.', 503);
+  if (!want || !(await same(s.ADMIN_SECRET, body.data.password, want))) return no(DEMO.includes(body.data.password) ? 'That is the public sample password, which is switched off here. Use the password set for this website.' : 'Wrong username or password.', 401);
   const claim = `${role}.${Date.now() + HOURS * 3_600_000}`, secure = new URL(req.url).protocol === 'https:' ? '; Secure' : '';
   return json({ ok: true, role }, 200, { 'set-cookie': `${COOKIE}=${claim}.${await hmac(s.ADMIN_SECRET, claim)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${HOURS * 3600}${secure}` });
 }
@@ -75,7 +82,7 @@ async function enquiry(req: Request, s: ApiSettings, visitor: string) {
 }
 
 export async function handleApi(req: Request, s: ApiSettings): Promise<Response> {
-  const path = new URL(req.url).pathname.replace(/^\/api\//, '').replace(/\/$/, ''), route = `${req.method} ${path}`, visitor = req.headers.get('cf-connecting-ip') ?? 'local';
+  const path = new URL(req.url).pathname.replace(/^\/api\//, '').replace(/\/$/, ''), route = `${req.method} ${path}`, { visitor } = s;
   try {
     switch (route) {
       // Public: only what differs from the plot list built into the site. Owner names go to staff only.
@@ -100,7 +107,7 @@ export async function handleApi(req: Request, s: ApiSettings): Promise<Response>
       }
     }
     return no('Not found.', 404);
-  } catch (e) { console.error(route, e); return no('The server could not do that right now. Please try again.', 503); }
+  } catch (e) { if (e instanceof SetupError) return no(e.message, 503); console.error(route, e); return no('The server could not do that right now. Please try again.', 503); }
 }
 /** The demo passwords are public in the repo, so on the live site they count as "not set". */
 export const realPassword = (p?: string) => (p && !DEMO.includes(p) ? p : undefined);

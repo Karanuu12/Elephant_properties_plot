@@ -40,6 +40,7 @@ const limiter = (db: D1Database) => (kind: string, visitor: string, limit: numbe
 export default {
   fetch: (req: Request, env: Env) => handleApi(req, {
     ADMIN_PASSWORD: realPassword(env.ADMIN_PASSWORD), EXECUTIVE_PASSWORD: realPassword(env.EXECUTIVE_PASSWORD), ADMIN_SECRET: env.ADMIN_SECRET, ENQUIRY_WEBHOOK_URL: env.ENQUIRY_WEBHOOK_URL,
-    store: store(env.DB), allow: limiter(env.DB),
+    store: store(env.DB), allow: limiter(env.DB), visitor: req.headers.get('cf-connecting-ip') ?? 'local',
+    setup: 'Staff login is not switched on yet. In Cloudflare open this Worker, Settings, Variables and Secrets, and add ADMIN_PASSWORD (not admin123) and ADMIN_SECRET.',
   }),
 };

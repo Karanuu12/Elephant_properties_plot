@@ -1,4 +1,6 @@
-# Putting the site online (Cloudflare, free)
+# Putting the site online
+
+Recommended: Cloudflare, free also for business. Vercel works too, see the end.
 
 The site is a folder of ready-made files (`out/`) plus one small Worker (`worker/index.ts`) that answers `/api`.
 Cloudflare serves the files free with no traffic cap. The Worker handles staff login, plot changes and visit requests.
@@ -50,6 +52,18 @@ because link previews, the sitemap and search engines use that address.
 - Add the site to [Google Search Console](https://search.google.com/search-console) and submit `/sitemap.xml`.
 - To undo a bad deploy: Worker → **Deployments → Rollback**.
 
-## Why not Vercel or Netlify?
-Vercel's free plan is for personal, non-commercial use only. Netlify's allows business use, but its monthly credits cover
-at most about 15 GB of traffic, and then the site is paused.
+## Vercel instead
+The site also runs on Vercel, with nothing to change in the code. Know this first: Vercel's free (Hobby) plan is for personal,
+non-commercial use. A client's sales site belongs on Vercel's paid plan, or on Cloudflare for free.
+
+1. Import the repository in Vercel. Framework: Next.js. No build settings to change. Under **Settings → Git**, the production branch must be the one that holds this site.
+2. **Settings → Environment Variables** → add `ADMIN_PASSWORD`: your own, long password. Optional: `EXECUTIVE_PASSWORD`, `ADMIN_SECRET`
+   (40 or more random characters), `ENQUIRY_WEBHOOK_URL`, and `NEXT_PUBLIC_SITE_URL` for your own domain.
+3. **Storage → Upstash for Redis** (free) → connect it to the project. Without it staff can log in but not save.
+4. **Deployments → Redeploy**. New settings only count from the next deployment.
+5. Share the **production** address. Long addresses with random letters are test links: Vercel asks visitors to log in there.
+
+Test links accept the sample login (admin / admin123) and keep their own changes. The public site refuses it, because it is printed in this repository.
+
+## Why not Netlify?
+Its free plan allows business use, but its monthly credits cover at most about 15 GB of traffic, and then the site is paused.

@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+if (!fs.existsSync('out')) process.exit(); // Vercel builds have no out/ folder
 const folders = fs.readdirSync('out', { recursive: true, withFileTypes: true }).filter((d) => d.isDirectory() && d.name.startsWith('__next.')).map((d) => path.join(d.parentPath, d.name));
 for (const dir of folders) {
   for (const f of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) if (f.isFile()) { const from = path.join(f.parentPath, f.name); fs.renameSync(from, path.join(path.dirname(dir), path.relative(path.dirname(dir), from).split(path.sep).join('.'))); }

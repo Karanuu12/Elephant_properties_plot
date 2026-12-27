@@ -10,7 +10,7 @@ const store: PlotStore = {
   clear: () => fs.rm(FILE, { force: true }),
 };
 const { ADMIN_PASSWORD = 'admin123', EXECUTIVE_PASSWORD = 'executive123', ENQUIRY_WEBHOOK_URL } = process.env;
-const answer = (req: Request) => handleApi(req, { ADMIN_PASSWORD, EXECUTIVE_PASSWORD, ADMIN_SECRET: 'development only', ENQUIRY_WEBHOOK_URL, store, allow: async () => true });
+const answer = (req: Request) => handleApi(req, { ADMIN_PASSWORD, EXECUTIVE_PASSWORD, ADMIN_SECRET: 'development only', ENQUIRY_WEBHOOK_URL, store, allow: async () => true, visitor: 'local' });
 
 export const dynamic = 'force-dynamic';
 export { answer as GET, answer as POST, answer as DELETE };
